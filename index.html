@@ -668,7 +668,13 @@ async function shareLink(url,text,say){try{if(navigator.share){await navigator.s
    Jedes Buch hat zwei Codes: den geheimen Code (öffnet das Buch) und einen daraus abgeleiteten Freundescode.
    Unter dem Freundescode liegt nur ein Steckbrief mit Name und Ergebnissen; das Buch lässt sich damit nicht öffnen. */
 const pubMemo={};let FR={},frAt=0,inAt=0,lastPub="",frTab="day";
-try{FR=JSON.parse(localStorage.getItem(KEY+".fr")||"{}")||{}}catch(e){}
+// Steckbriefe kommen von außen und sind nicht schreibgeschützt: nur Zahlen und kurzen Text durchlassen.
+const num=x=>{x=Math.floor(+x);return x>0&&x<1e7?x:0};
+function cleanP(p){const o={name:String(p&&p.name||"Freund").slice(0,20),solved:Math.min(num(p.solved),N),stars:Math.min(num(p.stars),N*3),streak:num(p.streak),pages:{},daily:{}};
+  for(const n in p.pages||{})if(BOOK[n-1]&&Array.isArray(p.pages[n]))o.pages[+n]=[Math.min(num(p.pages[n][0]),3)||1,num(p.pages[n][1])];
+  for(const k in p.daily||{})if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(p.daily[k])&&num(p.daily[k][0]))o.daily[k]=[num(p.daily[k][0]),num(p.daily[k][1])];
+  return o}
+try{const o=JSON.parse(localStorage.getItem(KEY+".fr")||"{}")||{};for(const f in o)if(/^[A-Z0-9]{8}$/.test(f)&&o[f]&&typeof o[f]==="object")FR[f]=cleanP(o[f])}catch(e){FR={}}
 const saveFR=()=>{try{localStorage.setItem(KEY+".fr",JSON.stringify(FR))}catch(e){}};
 async function pubOf(code){if(pubMemo[code])return pubMemo[code];
   const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("sudoku-wahnsinn-freund:"+code)));
@@ -693,12 +699,12 @@ async function readInbox(){const me=await pubOf(S.code),a=await kv.get("i-"+me);
 // Trägt in den Briefkasten des anderen ein, dass ich ihn hinzugefügt (+) oder entfernt (-) habe.
 async function tellFriend(f,sign,t){const me=await pubOf(S.code),box=await kv.get("i-"+f),a=(Array.isArray(box)?box:[]).filter(e=>String(e).replace(/^-/,"").slice(0,8)!==me);
   a.push(sign+me+"@"+t);await kv.put("i-"+f,a.slice(-200))}
-async function loadFriends(){await Promise.all(activeFriends().map(async f=>{try{const p=await kv.get("p-"+f);if(p&&typeof p==="object")FR[f]=p}catch(e){}}));saveFR()}
+async function loadFriends(){await Promise.all(activeFriends().map(async f=>{try{const p=await kv.get("p-"+f);if(p&&typeof p==="object")FR[f]=cleanP(p)}catch(e){}}));saveFR()}
 async function addFriend(raw){const f=normCode(raw);if(f.length!==8)return{msg:"Ein Freundescode hat 8 Zeichen."};
   try{if(!await ensurePub())return{msg:"Dafür braucht dein Buch einen Code. Tippe oben links auf den Knopf zum Sichern."};
     const me=await pubOf(S.code);if(f===me)return{msg:"Das ist dein eigener Code."};
-    const p=await kv.get("p-"+f);if(!p||typeof p!=="object")return{msg:"Diesen Freundescode gibt es nicht. Bitte prüfe die Schreibweise."};
-    FR[f]=p;saveFR();const t=Date.now();S.friends[f]=t;save();
+    let p=await kv.get("p-"+f);if(!p||typeof p!=="object")return{msg:"Diesen Freundescode gibt es nicht. Bitte prüfe die Schreibweise."};
+    p=cleanP(p);FR[f]=p;saveFR();const t=Date.now();S.friends[f]=t;save();
     try{await tellFriend(f,"",t)}catch(e){}
     lastPub="";await publish();queueSync(300);return{ok:1,msg:(p.name||"Dein Freund")+" ist jetzt in deiner Rangliste."}}
   catch(e){return{msg:"Keine Verbindung. Bitte später noch einmal versuchen."}}}
