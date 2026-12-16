@@ -52,6 +52,7 @@ h1 b{color:var(--accent2)}
 .day{padding:12px 22px;border-radius:14px;font-size:17px;font-weight:700;border:1px solid var(--accent2);letter-spacing:.03em}
 .day small{display:block;font-weight:500;font-size:13px;color:var(--dim);margin-top:2px}
 .tabs{display:flex;gap:8px}.tabs button{flex:1;padding:10px;border-radius:99px;font-size:15px}
+.tabNote{font-size:13.5px;line-height:1.45;opacity:.8;margin:-4px 2px 0}
 .tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
 .rank{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .rank>div{display:grid;grid-template-columns:30px 1fr auto 30px;align-items:center;gap:10px;padding:11px 12px;font-size:16px}
@@ -363,7 +364,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
   <section id="book">
     <header class="bhead">
       <div><p class="kicker" id="owner">Das Buch der 300</p><h1>Sudoku <b>Wahnsinn</b></h1></div>
-      <div class="who"><button id="syncBtn">Auf allen Geräten spielen</button><button id="frBtn">Freunde</button><button id="optBtn">Optionen</button></div>
+      <div class="who"><button id="syncBtn">Auf allen Geräten spielen</button><button id="frBtn">Rangliste</button><button id="optBtn">Optionen</button></div>
     </header>
     <div class="hero">
       <div class="prog">
@@ -648,7 +649,7 @@ const touched=x=>!!(x&&(x.done||/[1-9]/.test(x.v||"")));
 const emptyBook=()=>!Object.values(S.pages).some(touched)&&!Object.values(S.daily).some(touched)&&!activeFriends().length;
 // Freundeslink geöffnet, bevor es einen Namen gab: der Freund wird hinzugefügt, sobald das Buch steht.
 async function pendingFriend(){if(!S.pf)return;const f=S.pf;delete S.pf;save();const r=await addFriend(f);toast(r.msg)}
-async function loginCode(raw,name){const c=normCode(raw);if(c.length===8)return"Das ist ein Freundescode. Den gibst du unter „Freunde“ ein. Der Code für dein Buch hat 12 Zeichen.";if(c.length!==12)return"Der Code hat 12 Zeichen.";
+async function loginCode(raw,name){const c=normCode(raw);if(c.length===8)return"Das ist ein Freundescode. Den gibst du unter „Rangliste“ ein. Der Code für dein Buch hat 12 Zeichen.";if(c.length!==12)return"Der Code hat 12 Zeichen.";
   try{const R=await pullRemote(c);if(!R)return"Diesen Code gibt es nicht. Bitte prüfe die Schreibweise.";
     // Hat dieses Gerät schon ein anderes Buch, wird gewechselt statt gemischt: sonst landet der eigene Fortschritt im Buch des anderen.
     const emptyBook0=emptyBook(),old=S.code||S.was||"",other=!!old&&old!==c,keep=S.name==="Gast"?"":S.name;
@@ -713,7 +714,7 @@ function friendLine(){const out=[];for(const f of activeFriends()){const p=FR[f]
     else{const r=p.pages&&p.pages[cur];if(r)out.push((p.name||"Freund")+" "+fmt(r[1]||0)+" "+"★".repeat(r[0]||1))}}
   return out.length?"Deine Freunde: "+out.slice(0,5).join(" · "):""}
 async function friendsDlg(tab){if(tab)frTab=tab;
-  dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div><p id="frInfo">Lade …</p>`);$("clx").onclick=closeDlg;
+  dlg(`<div class="ohead"><h3>Rangliste</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div><p id="frInfo">Lade …</p>`);$("clx").onclick=closeDlg;
   let me="";try{if(await ensurePub())me=await pubOf(S.code)}catch(e){}
   if(!$("frInfo"))return;
   if(!me){$("frInfo").textContent=S.noCode?"Dein Buch ist nicht gesichert. Tippe im Buch oben links auf den Knopf zum Sichern, dann kannst du Freunde hinzufügen.":"Keine Verbindung. Freunde und Rangliste brauchen das Internet.";return}
@@ -727,8 +728,9 @@ function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},..
   else{rows.sort((a,b)=>(b.p.solved||0)-(a.p.solved||0)||(b.p.stars||0)-(a.p.stars||0));
     list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)+(r.p.solved===1?" Seite":" Seiten"),(r.p.stars||0)+" Sterne")).join("")}
   const meDone=(S.daily[k]||{}).done;
-  dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
-   <div class="tabs"><button data-t="day" class="${frTab==="day"?"on":""}">Heute</button><button data-t="book" class="${frTab==="book"?"on":""}">Buch</button></div>
+  dlg(`<div class="ohead"><h3>Rangliste</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+   <div class="tabs"><button data-t="day" class="${frTab==="day"?"on":""}">Tagesseite</button><button data-t="book" class="${frTab==="book"?"on":""}">Gesamt</button></div>
+   <p class="tabNote">${frTab==="day"?"Wer hat die Tagesseite von heute am schnellsten gelöst? Beginnt jeden Tag neu.":"Wer ist im Buch am weitesten? Es zählen die gelösten Seiten, bei Gleichstand die Sterne. Sterne je Seite: 3 ohne Hilfe, 2 bei höchstens zwei Hilfen, sonst 1. Die Zeit spielt dafür keine Rolle."}</p>
    <div class="rank" id="frList">${list}</div>
    ${rows.length<2?"<p>Noch keine Freunde in der Liste. Gib unten einen Freundescode ein oder schick deinen eigenen weiter.</p>":""}
    ${frTab==="day"&&!meDone?'<div class="row"><button class="cta" id="frPlay">Tagesseite spielen</button></div>':""}
