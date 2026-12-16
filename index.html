@@ -674,7 +674,7 @@ async function shareLink(url,text,say){try{if(navigator.share){await navigator.s
 const pubMemo={};let FR={},frAt=0,inAt=0,lastPub="",frTab="day";
 // Steckbriefe kommen von außen und sind nicht schreibgeschützt: nur Zahlen und kurzen Text durchlassen.
 const num=x=>{x=Math.floor(+x);return x>0&&x<1e7?x:0};
-function cleanP(p){const o={name:String(p&&p.name||"Freund").slice(0,20),solved:Math.min(num(p.solved),N),stars:Math.min(num(p.stars),N*3),streak:num(p.streak),pages:{},daily:{}};
+function cleanP(p){const o={name:String(p&&p.name||"Freund").slice(0,20),solved:Math.min(num(p.solved),N),stars:Math.min(num(p.stars),N*3),streak:num(p.streak),at:Math.min(num(p.at),N),pages:{},daily:{}};
   for(const n in p.pages||{})if(BOOK[n-1]&&Array.isArray(p.pages[n]))o.pages[+n]=[Math.min(num(p.pages[n][0]),3)||1,num(p.pages[n][1])];
   for(const k in p.daily||{})if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(p.daily[k])&&num(p.daily[k][0]))o.daily[k]=[num(p.daily[k][0]),num(p.daily[k][1])];
   return o}
@@ -690,7 +690,7 @@ const activeFriends=()=>Object.keys(S.friends).filter(f=>S.friends[f]>0);
 function myProfile(){const pages={},d=[0,0,0],daily={};let solved=0,stars=0;
   for(const n in S.pages){const x=S.pages[n];if(x.done&&BOOK[n-1]){solved++;stars+=x.stars||1;d[BOOK[n-1][2]]++;pages[n]=[x.stars||1,x.bt||0]}}
   for(const k of Object.keys(S.daily).sort().slice(-21)){const x=S.daily[k];if(x.r)daily[k]=x.r}
-  return{v:1,name:S.name||"Gast",solved,stars,d,pages,daily,streak:streak()}}
+  return{v:1,name:S.name||"Gast",solved,stars,d,at:solved>=N?0:frontier(),pages,daily,streak:streak()}}
 async function publish(){if(!S.pub||!S.code)return;const p=myProfile(),j=JSON.stringify(p);if(j===lastPub)return;p.u=Date.now();await kv.put("p-"+await pubOf(S.code),p);lastPub=j}
 async function ensurePub(){if(!S.code){if(S.noCode||!await autoCode())return false}if(!S.pub){S.pub=1;save()}return true}
 // Wer mich hinzufügt, trägt sich in meinen Briefkasten ein; so wird die Freundschaft ohne Zutun gegenseitig.
@@ -729,12 +729,12 @@ function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},..
     const ser=r=>r.p.streak>1?" · Serie "+r.p.streak:"";
     list=dn.map((r,i)=>row(i+1,r,fmt(r.p.daily[k][0]),(r.p.daily[k][1]?r.p.daily[k][1]+(r.p.daily[k][1]===1?" Hilfe":" Hilfen"):"ohne Hilfe")+ser(r))).join("")+op.map(r=>row("–",r,"offen","noch nicht gelöst"+ser(r))).join("")}
   else{rows.sort((a,b)=>(b.p.solved||0)-(a.p.solved||0)||(b.p.stars||0)-(a.p.stars||0));
-    list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)+(r.p.solved===1?" Seite":" Seiten"),(r.p.stars||0)+" Sterne")).join("")}
+    list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)>=N?"fertig":r.p.at?"Seite "+r.p.at:(r.p.solved||0)+" gelöst",(r.p.solved||0)+" gelöst · "+(r.p.stars||0)+" Sterne")).join("")}
   const meDone=(S.daily[k]||{}).done;
   dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
    <p class="sect">Rangliste</p>
    <div class="tabs"><button data-t="day" class="${frTab==="day"?"on":""}">Tagesseite</button><button data-t="book" class="${frTab==="book"?"on":""}">Gesamt</button></div>
-   <p class="tabNote">${frTab==="day"?"Wer hat die Tagesseite von heute am schnellsten gelöst? Beginnt jeden Tag neu.":"Wer ist im Buch am weitesten? Es zählen die gelösten Seiten, bei Gleichstand die Sterne. Sterne je Seite: 3 ohne Hilfe, 2 bei höchstens zwei Hilfen, sonst 1. Die Zeit spielt dafür keine Rolle."}</p>
+   <p class="tabNote">${frTab==="day"?"Wer hat die Tagesseite von heute am schnellsten gelöst? Beginnt jeden Tag neu.":"Wer ist im Buch am weitesten? Rechts steht die Seite, an der jemand gerade ist. Sortiert wird nach gelösten Seiten, bei Gleichstand nach Sternen. Sterne je Seite: 3 ohne Hilfe, 2 bei höchstens zwei Hilfen, sonst 1. Die Zeit spielt dafür keine Rolle."}</p>
    <div class="rank" id="frList">${list}</div>
    ${rows.length<2?"<p>Noch keine Freunde in der Liste. Gib unten einen Freundescode ein oder schick deinen eigenen weiter.</p>":""}
    ${frTab==="day"&&!meDone?'<div class="row"><button class="cta" id="frPlay">Tagesseite spielen</button></div>':""}
@@ -762,7 +762,7 @@ function inviteDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
    <div class="row"><button class="cta" id="mkInv">Link erstellen</button><button id="cl">Schließen</button></div>`);
   const make=async()=>{const name=$("fn").value.trim();if(!name){msg("Bitte gib einen Namen ein.");return}msg("Erstelle Link …");const c=newCode();
     try{const r=await fetch(API+c,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:1,u:Date.now(),name,nu:1,pages:{}})});if(!r.ok)throw 0;
-      try{if(await ensurePub()){const me=await pubOf(S.code),fc=await pubOf(c),stub={v:1,name,u:Date.now(),solved:0,stars:0,d:[0,0,0],pages:{},daily:{},streak:0};
+      try{if(await ensurePub()){const me=await pubOf(S.code),fc=await pubOf(c),stub={v:1,name,u:Date.now(),solved:0,stars:0,d:[0,0,0],at:1,pages:{},daily:{},streak:0};
         await kv.put("p-"+fc,stub);await kv.put("i-"+fc,[me]);S.friends[fc]=Date.now();FR[fc]=stub;saveFR();save();queueSync(300)}}catch(e){}
       const url=linkFor(c,name);$("invOut").innerHTML=`<textarea id="invUrl" readonly>${esc(url)}</textarea><div class="row"><button class="cta" id="invSh">Link an ${esc(name)} schicken</button></div>`;
       $("invSh").onclick=()=>shareLink(url,"Dein Sudoku-Buch, "+name,msg);$("mkInv").textContent="Weiteren Link erstellen";$("fn").value="";
