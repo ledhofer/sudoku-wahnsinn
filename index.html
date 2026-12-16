@@ -588,7 +588,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
 
 /* ---------- Anmeldung per Code: derselbe Spielstand auf allen Geräten ---------- */
 const API="https://textdb.dev/api/data/sudoku-wahnsinn-",A32="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-let syncT=0,syncing=false,syncAgain=false,syncState="";
+let syncT=0,syncing=false,syncAgain=false,syncState="",dirty=false;
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>A32[x%32]).join("");
 const showCode=c=>c.replace(/(.{4})(?=.)/g,"$1-"),normCode=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
 async function pullRemote(code){const r=await fetch(API+code,{cache:"no-store"});if(!r.ok)throw new Error("net");const t=(await r.text()).trim();if(!t)return null;
@@ -620,13 +620,13 @@ async function pullAll(){const out=[];if(S.code){const R=await pullRemote(S.code
 const pushFb=()=>fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{json:JSON.stringify({v:1,pages:S.pages,name:S.name}),u:Date.now()});
 async function pushAll(){const t=[];if(S.code)t.push(pushRemote(S.code));if(user&&fb)t.push(pushFb());await Promise.all(t)}
 async function sync(){if(!linked())return;if(syncing){syncAgain=true;return}syncing=true;
-  try{let ch=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(absorb(R))ch=true;stampName();if(adoptName(R))ch=true}
+  try{let ch=false;dirty=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(absorb(R))ch=true;stampName();if(adoptName(R))ch=true}
     save();await pushAll();syncState="ok";
     if(S.code){try{if(Date.now()-inAt>300000){inAt=Date.now();if(await readInbox()){ch=true;save();await pushAll()}}await publish()}catch(e){}}
     if(ch){if(document.body.dataset.view==="page"){const q=daily?S.daily[daily]:S.pages[cur];if(q!==P)daily?openDaily():openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
-  catch(e){syncState="err"}
+  catch(e){syncState="err";dirty=true}
   syncing=false;syncLabel();if(syncAgain){syncAgain=false;queueSync(1500)}}
-function queueSync(ms=2500){if(!linked())return;clearTimeout(syncT);syncT=setTimeout(sync,ms)}
+function queueSync(ms=2500){dirty=true;if(!linked())return;clearTimeout(syncT);syncT=setTimeout(sync,ms)}
 function syncLabel(){const who=user?(user.displayName||user.email||"Konto").split(/[ @]/)[0]:"";
   $("syncBtn").textContent=syncState==="err"&&linked()?"Gerade offline":user?"Angemeldet · "+who:S.code?"Code · "+S.code.slice(0,4)+"…":FIREBASE?"Anmelden":"Auf allen Geräten spielen";
   const h=$("hint");if(h)h.hidden=!(!user&&!S.acct&&!S.code&&Object.values(S.pages).some(x=>x.done))}
@@ -938,7 +938,7 @@ addEventListener("keydown",e=>{if(document.body.dataset.view!=="page"||$("dlg").
   if(mv){const t=sel+mv;if(t>=0&&t<81&&(Math.abs(mv)===9||(t/9|0)===(sel/9|0))){sel=t;render()}e.preventDefault()}});
 addEventListener("mousemove",e=>{if(document.body.dataset.view!=="page")return;const k=TH.W.id==="hole"?10:5,x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
   $("tilt").style.transform=`rotateY(${x*k}deg) rotateX(${-y*k}deg)`});
-addEventListener("visibilitychange",()=>{if(document.hidden){save();clearTimeout(syncT);if(S.code)pushRemote(S.code,true).catch(()=>{});if(user&&fb)pushFb().catch(()=>{})}else sync()});
+addEventListener("visibilitychange",()=>{if(document.hidden){save();if(!dirty)return;clearTimeout(syncT);if(S.code)pushRemote(S.code,true).then(()=>{dirty=false}).catch(()=>{});if(user&&fb)pushFb().catch(()=>{})}else sync()});
 addEventListener("pagehide",save);
 setInterval(()=>{if(TH.W.fam==="glitch"&&document.body.dataset.view==="page")fxClass(cells[Math.random()*81|0],"flick",90)},260);
 
