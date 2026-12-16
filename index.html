@@ -445,7 +445,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
         <div class="split" id="split"></div>
       </div>
       <div class="heroBtns"><button class="cta" id="cont">Weiterspielen<small id="contSub"></small></button>
-        <button class="day" id="dayBtn">Tagesseite<small id="daySub"></small></button></div>
+        <button class="day" id="dayBtn">Tagesrätsel<small id="daySub"></small></button></div>
     </div>
     <p class="warn" id="hint" hidden>Dein Fortschritt liegt bisher nur auf diesem Gerät. Tippe oben auf <span class="lgT">den Knopf</span><span class="shT">„Geräte“</span>, dann ist er gesichert und du kannst überall weiterspielen.</p>
     <p class="warn" id="warn" hidden>Hinweis: In dieser Vorschau kann der Browser nichts speichern. Der Fortschritt hält nur, bis der Tab geschlossen wird.</p>
@@ -506,7 +506,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,o);S.set
 if(S.bv!==2){for(const n in S.pages){const x=S.pages[n];if(x.done){delete x.v;delete x.n}else if(BOOK[n-1]&&BOOK[n-1][2]===2){x.v="0".repeat(81);delete x.n}}S.bv=2}
 const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}};
 if(!S.daily||typeof S.daily!=="object")S.daily={};if(!S.friends||typeof S.friends!=="object")S.friends={};
-/* ---------- Tagesseite: jeden Tag ein Rätsel, für alle dasselbe ---------- */
+/* ---------- Tagesrätsel: jeden Tag ein Rätsel, für alle dasselbe ---------- */
 const fmtD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),today=()=>fmtD(new Date());
 const dayLabel=k=>{const d=new Date(k+"T12:00:00");return["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]+", "+d.getDate()+"."+(d.getMonth()+1)+"."};
 function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -617,7 +617,7 @@ function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
    <div class="card help">`
    +h("Das Buch","Immer die nächsten drei Seiten sind offen. Leicht, Mittel und Schwer kommen bunt gemischt. Gelöste Seiten kannst du dir weiter ansehen.")
    +h("Wie im Heft","Fehler findest du selbst. „Tipp“ zählt als Hilfe, „Prüfen“ nur, wenn es Fehler findet.")
-   +h("Tagesseite","Jeden Tag ein Sudoku, für alle dasselbe. Der erste Versuch zählt.")
+   +h("Tagesrätsel","Jeden Tag ein Sudoku, für alle dasselbe. Der erste Versuch zählt.")
    +h("Freunde","Codes tauschen und unter „Freunde“ in der Rangliste sehen, wer schneller war.")
    +h("Speichern","Geht von selbst. Mit deinem Code spielst du auf jedem Gerät weiter.")
    +`</div><div class="row"><button class="cta" id="cl">Los geht's</button></div>`);
@@ -660,10 +660,10 @@ function statsDlg(){const dn=[],byD=[[],[],[]],byW={};let play=0;
      <p>${solved>=N?"Alle Seiten sind abgehakt.":`Seite ${fr} ist dran: ${DIFF[BOOK[fr-1][2]]}, Welt „${T.W.name}“.`+(weeks?` In deinem Tempo der letzten zwei Wochen bist du in etwa ${weeks} ${weeks===1?"Woche":"Wochen"} durch.`:"")}</p>
      ${solved>=N?"":'<button class="cta" id="stGo">Weiterspielen</button>'}</div></div>
    <div class="s-kpis">
-    <div class="sc s-kpi flame"><small>Serie</small><strong>${st}<u>${st===1?"Tag":"Tage"}</u></strong><span>Tagesseite in Folge. Rekord: ${rec}</span></div>
+    <div class="sc s-kpi flame"><small>Serie</small><strong>${st}<u>${st===1?"Tag":"Tage"}</u></strong><span>Tagesrätsel in Folge. Rekord: ${rec}</span></div>
     <div class="sc s-kpi"><small>Ohne Hilfe</small><strong>${clean}<u>/${solved}</u></strong><span>${solved?Math.round(clean/solved*100)+" % der Seiten ganz ohne Hilfe":"noch keine Seite gelöst"}</span></div>
     <div class="sc s-kpi"><small>⌀ je Seite</small><strong>${solved?fmt(avg(dn)):"–"}</strong><span>durchschnittliche Lösungszeit</span></div>
-    <div class="sc s-kpi"><small>Spielzeit</small><strong>${hrs}</strong><span>Buch und Tagesseiten zusammen</span></div>
+    <div class="sc s-kpi"><small>Spielzeit</small><strong>${hrs}</strong><span>Buch und Tagesrätsel zusammen</span></div>
    </div>
    <div class="tabs s-tabs"><button data-p="stufe">Stufen</button><button data-p="welt">Welten</button><button data-p="akt">Aktivität</button><button data-p="best">Bestwerte</button></div>
    <div class="sc s-half" data-p="stufe"><h4>Fortschritt je Stufe</h4>${row(0,"easy")}${row(1,"mid")}${row(2,"hard")}<p class="s-note">⌀ ist deine durchschnittliche Lösungszeit auf dieser Stufe.</p></div>
@@ -672,8 +672,8 @@ function statsDlg(){const dn=[],byD=[[],[],[]],byW={};let play=0;
     <div class="s-leg">weniger <i style="background:color-mix(in srgb,var(--fg) 9%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 52%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 76%,transparent)"></i><i style="background:var(--accent)"></i> mehr · gelöste Seiten pro Tag, umrandet ist heute</div></div>
    <div class="sc s-best" data-p="best"><h4>Bestwerte und Freunde</h4><ul class="s-list">`
     +li("Schnellste Seite",fast?`Seite ${fast.n} · ${fmt(fast.bt)}`:"–")+li("Längste Seite",slow?`Seite ${slow.n} · ${fmt(slow.bt)}`:"–")
-    +li("Tagesseite heute",myT?fmt(myT)+(dayN>1?` · Platz ${dayRank} von ${dayN}`:""):"noch offen")
-    +li("Tagesseiten gelöst",dDone.length+(dk.length?" in den letzten 60 Tagen":""))
+    +li("Tagesrätsel heute",myT?fmt(myT)+(dayN>1?` · Platz ${dayRank} von ${dayN}`:""):"noch offen")
+    +li("Tagesrätsel gelöst",dDone.length+(dk.length?" in den letzten 60 Tagen":""))
     +li("Längste Serie",rec+(rec===1?" Tag":" Tage"))
     +(fs.length?li("Im Buch unter Freunden",`Platz ${bookRank} von ${fs.length+1}`):li("Freunde","noch keine"))
     +`</ul></div>
@@ -744,7 +744,7 @@ function mergeMap(T,R,ok){let ch=false;for(const n in R||{}){const a=T[n],b=R[n]
     T[n]=m}
   return ch}
 const mergePages=R=>mergeMap(S.pages,R,n=>!!BOOK[n-1]);
-// Nimmt alles aus einem entfernten Stand auf: Buchseiten, Tagesseiten, Freundesliste.
+// Nimmt alles aus einem entfernten Stand auf: Buchseiten, Tagesrätsel, Freundesliste.
 function absorb(R){let rz=false;
   // Wurde das Buch auf einem anderen Gerät geleert, verschwindet hier alles, was älter ist.
   if((+R.rz||0)>(S.rz||0)){S.rz=+R.rz;for(const M of[S.pages,S.daily])for(const k in M)if((M[k].u||0)<S.rz){delete M[k];rz=true}}
@@ -870,11 +870,11 @@ function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},..
     list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)>=N?"fertig":r.p.at?"Seite "+r.p.at:(r.p.solved||0)+" gelöst","")).join("")}
   const meDone=(S.daily[k]||{}).done;
   dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
-   <div class="tabs"><button data-t="day" class="${frTab==="day"?"on":""}">Tagesseite</button><button data-t="book" class="${frTab==="book"?"on":""}">Gesamt</button></div>
-   <p class="tabNote">${frTab==="day"?"Wer hat die Tagesseite von heute am schnellsten gelöst? Beginnt jeden Tag neu.":"Wer ist im Buch am weitesten? Rechts steht die Seite, an der jemand gerade ist."}</p>
+   <div class="tabs"><button data-t="day" class="${frTab==="day"?"on":""}">Tagesrätsel</button><button data-t="book" class="${frTab==="book"?"on":""}">Gesamt</button></div>
+   <p class="tabNote">${frTab==="day"?"Wer hat das Tagesrätsel von heute am schnellsten gelöst? Beginnt jeden Tag neu.":"Wer ist im Buch am weitesten? Rechts steht die Seite, an der jemand gerade ist."}</p>
    <div class="rank" id="frList">${list}</div>
    ${rows.length<2?"<p>Noch keine Freunde in der Liste.</p>":""}<p id="syncMsg">${note?esc(note):""}</p>
-   <div class="row">${frTab==="day"&&!meDone?'<button id="frPlay">Tagesseite spielen</button>':""}<button class="cta" id="fAdd">+ Freund hinzufügen</button></div>`);
+   <div class="row">${frTab==="day"&&!meDone?'<button id="frPlay">Tagesrätsel spielen</button>':""}<button class="cta" id="fAdd">+ Freund hinzufügen</button></div>`);
   $("clx").onclick=closeDlg;if($("frPlay"))$("frPlay").onclick=()=>{closeDlg();go("d")};$("fAdd").onclick=()=>addDlg(me);
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{frTab=b.dataset.t;drawFriends(me)});
   $("frList").onclick=async e=>{const f=e.target.dataset&&e.target.dataset.rm;if(!f)return;
@@ -976,7 +976,7 @@ function openPage(n){fin=0;FE=0;daily="";cur=n;P=pg(n);S.last=n;save();applyThem
   $("prev").disabled=preview?n<=1:!adj(n,-1);$("next").disabled=preview?n>=N:!adj(n,1);
   startBoard(BOOK[n-1][0],BOOK[n-1][1])}
 function openDaily(){fin=0;FE=0;const k=today(),D=dayPuzzle(k);daily=k;cur=0;P=S.daily[k]||(S.daily[k]={v:"0".repeat(81),t:0,e:0});applyTheme(themeOf(D.theme));
-  $("pNo").textContent="Tagesseite";$("pDiff").textContent=DIFF[D.d];$("pWorld").textContent=dayLabel(k)+" · "+TH.W.name;
+  $("pNo").textContent="Tagesrätsel";$("pDiff").textContent=DIFF[D.d];$("pWorld").textContent=dayLabel(k)+" · "+TH.W.name;
   $("prev").disabled=$("next").disabled=true;startBoard(D.p,D.s)}
 function render(popAt){const sr=sel/9|0,sc=sel%9,sv=val[sel],cnt=Array(10).fill(0),dup=new Set();
   if(S.set.dup)for(const u of UNITS){const seen={};for(const i of u)if(val[i])(seen[val[i]]=seen[val[i]]||[]).push(i);for(const d in seen)if(seen[d].length>1)seen[d].forEach(i=>dup.add(i))}
@@ -1043,7 +1043,7 @@ function win(){if(P.done&&!P.v)return;stopTimer();const st=P.e===0?3:P.e<=2?2:1,
   $("winT").textContent=all&&first?"BUCH GELÖST":"GELÖST";
   $("winStars").innerHTML='<span class="on">✓</span>';
   const sk=daily?streak():0;
-  $("winsub").textContent=(daily?"Tagesseite "+dayLabel(daily):"Seite "+cur)+` · Zeit ${fmt(P.t)} · ${S.set.check?"Fehler":"Hilfen"} ${P.e}`+(daily?" · Serie "+sk+(sk===1?" Tag":" Tage"):"");
+  $("winsub").textContent=(daily?"Tagesrätsel "+dayLabel(daily):"Seite "+cur)+` · Zeit ${fmt(P.t)} · ${S.set.check?"Fehler":"Hilfen"} ${P.e}`+(daily?" · Serie "+sk+(sk===1?" Tag":" Tage"):"");
   $("winFr").textContent=friendLine();
   const nx=daily?0:nextOpen();$("winNext").style.display=nx?"":"none";$("winRank").style.display=daily||activeFriends().length?"":"none";
   setTimeout(()=>{if(document.body.dataset.view!=="page"||cur!==at||daily!==dk)return;$("win").classList.add("on");render()},big?2000:600)}
@@ -1102,7 +1102,7 @@ function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){
 $("tNotes").onclick=toggleNotes;
 $("optLink").onclick=optDlg;$("gear").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
 $("tHint").onclick=()=>{if(!given[sel]&&val[sel]!==+SOL[sel]&&!locked())place(+SOL[sel],true)};
-$("restart").onclick=async()=>{const n=cur,dk=daily;if(locked()&&!dk)return;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf "+(dk?"der Tagesseite":"Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Die Bestzeit bleibt erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
+$("restart").onclick=async()=>{const n=cur,dk=daily;if(locked()&&!dk)return;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen "+(dk?"im Tagesrätsel":"auf Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Die Bestzeit bleibt erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
   P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();dk?openDaily():openPage(cur)};
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
   if(flow>0&&Date.now()-lastPlace>4000){flow--;lastPlace=Date.now();showFlow()}},1000)}
