@@ -330,6 +330,16 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
 .s-list{margin:0;padding:0;list-style:none;font-size:13.5px}.s-list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .s-list li:first-child{border-top:0;padding-top:0}.s-list span{color:var(--dim)}.s-list b{white-space:nowrap}
 @media(max-width:860px){.s-hero,.s-kpis,.s-half,.s-akt,.s-best{grid-column:1/-1}.s-kpis{grid-template-columns:repeat(2,1fr)}}
+.s-tabs{display:none}
+/* Handy: Kopf und Kennzahlen kompakt, darunter immer nur ein Bereich */
+@media(max-width:599px){.sd{gap:10px}.sc{padding:13px}
+  .s-hero{flex-direction:row!important;text-align:left!important;gap:14px}.s-ring{width:104px}.s-ring strong{font-size:32px}.s-ring span{font-size:10.5px;margin-top:2px}
+  .s-hero p{font-size:12.5px;margin-bottom:8px}.s-hero .cta{padding:9px 14px;font-size:14px}
+  .s-kpis{grid-template-columns:repeat(4,1fr)!important;gap:6px}.s-kpi{padding:9px 4px!important;text-align:center}.s-kpi small{font-size:8.5px;letter-spacing:.06em}
+  .s-kpi strong{font-size:19px!important;margin:5px 0 0}.s-kpi strong u{font-size:10px;margin-left:1px}.s-kpi span{display:none}
+  .s-tabs{display:flex;grid-column:1/-1;gap:5px}.s-tabs button{padding:9px 2px;font-size:13px}
+  .sd [data-p]:not(.s-tabs button){display:none}.sd[data-tab=stufe] .sc[data-p=stufe],.sd[data-tab=welt] .sc[data-p=welt],.sd[data-tab=akt] .sc[data-p=akt],.sd[data-tab=best] .sc[data-p=best]{display:block}
+  .sd .sc[data-p] h4{display:none}.s-note{font-size:11.5px}}
 @media(max-width:480px){.s-hero{flex-direction:column;text-align:center}.s-wg{grid-template-columns:repeat(3,1fr)}.s-row{grid-template-columns:78px 1fr;row-gap:4px}.s-row em{grid-column:1/-1;text-align:left}.s-kpi strong{font-size:26px}}
 #dlgBox p{font-size:15px;line-height:1.5;color:var(--dim)}
 #dlgBox input,#dlgBox textarea{background:transparent;border:1px solid var(--line2);border-radius:10px;padding:12px;width:100%;font-size:16px}
@@ -614,7 +624,7 @@ function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
   S.intro=1;save();$("cl").onclick=$("clx").onclick=closeDlg;$("cl").focus({preventScroll:true});$("dlgBox").scrollTop=0}
 const maybeIntro=()=>{if(S.name&&!S.intro&&location.hash!=="#/buch"&&document.body.dataset.view==="book"&&!$("dlg").classList.contains("on"))introDlg()};
 /* ---------- Statistik ---------- */
-let worldTotals=null;
+let stTab="stufe",worldTotals=null;
 function statsDlg(){const dn=[],byD=[[],[],[]],byW={};let play=0;
   if(!worldTotals){worldTotals={};for(let n=1;n<=N;n++){const w=themeOf(n).W.id;worldTotals[w]=(worldTotals[w]||0)+1}}
   for(let n=1;n<=N;n++){const p=S.pages[n];if(!p)continue;play+=p.t||0;
@@ -646,7 +656,7 @@ function statsDlg(){const dn=[],byD=[[],[],[]],byW={};let play=0;
    <div class="sc s-hero"><div class="s-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="11"/>
      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(solved/N*326.73).toFixed(1)} 400" ${solved?"":'stroke-opacity="0"'}/></svg>
      <div><strong>${solved}</strong><span>von ${N} Seiten</span></div></div>
-    <div><strong>${solved>=N?"Buch gelöst":(solved&&pct<1?"unter 1":pct)+" % vom Buch"}</strong>
+    <div><strong class="s-pct">${solved>=N?"Buch gelöst":(solved&&pct<1?"unter 1":pct)+" % vom Buch"}</strong>
      <p>${solved>=N?"Alle Seiten sind abgehakt.":`Seite ${fr} ist dran: ${DIFF[BOOK[fr-1][2]]}, Welt „${T.W.name}“.`+(weeks?` In deinem Tempo der letzten zwei Wochen bist du in etwa ${weeks} ${weeks===1?"Woche":"Wochen"} durch.`:"")}</p>
      ${solved>=N?"":'<button class="cta" id="stGo">Weiterspielen</button>'}</div></div>
    <div class="s-kpis">
@@ -655,17 +665,21 @@ function statsDlg(){const dn=[],byD=[[],[],[]],byW={};let play=0;
     <div class="sc s-kpi"><small>⌀ je Seite</small><strong>${solved?fmt(avg(dn)):"–"}</strong><span>durchschnittliche Lösungszeit</span></div>
     <div class="sc s-kpi"><small>Spielzeit</small><strong>${hrs}</strong><span>Buch und Tagesseiten zusammen</span></div>
    </div>
-   <div class="sc s-half"><h4>Fortschritt je Stufe</h4>${row(0,"easy")}${row(1,"mid")}${row(2,"hard")}<p class="s-note">⌀ ist deine durchschnittliche Lösungszeit auf dieser Stufe.</p></div>
-   <div class="sc s-half"><h4>Welten · gelöste Seiten</h4><div class="s-wg">${worlds}</div></div>
-   <div class="sc s-akt"><h4>Aktivität · letzte 4 Wochen</h4><div class="s-heat">${heat}</div>
+   <div class="tabs s-tabs"><button data-p="stufe">Stufen</button><button data-p="welt">Welten</button><button data-p="akt">Aktivität</button><button data-p="best">Bestwerte</button></div>
+   <div class="sc s-half" data-p="stufe"><h4>Fortschritt je Stufe</h4>${row(0,"easy")}${row(1,"mid")}${row(2,"hard")}<p class="s-note">⌀ ist deine durchschnittliche Lösungszeit auf dieser Stufe.</p></div>
+   <div class="sc s-half" data-p="welt"><h4>Welten · gelöste Seiten</h4><div class="s-wg">${worlds}</div></div>
+   <div class="sc s-akt" data-p="akt"><h4>Aktivität · letzte 4 Wochen</h4><div class="s-heat">${heat}</div>
     <div class="s-leg">weniger <i style="background:color-mix(in srgb,var(--fg) 9%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 52%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 76%,transparent)"></i><i style="background:var(--accent)"></i> mehr · gelöste Seiten pro Tag, umrandet ist heute</div></div>
-   <div class="sc s-best"><h4>Bestwerte und Freunde</h4><ul class="s-list">`
+   <div class="sc s-best" data-p="best"><h4>Bestwerte und Freunde</h4><ul class="s-list">`
     +li("Schnellste Seite",fast?`Seite ${fast.n} · ${fmt(fast.bt)}`:"–")+li("Längste Seite",slow?`Seite ${slow.n} · ${fmt(slow.bt)}`:"–")
     +li("Tagesseite heute",myT?fmt(myT)+(dayN>1?` · Platz ${dayRank} von ${dayN}`:""):"noch offen")
     +li("Tagesseiten gelöst",dDone.length+(dk.length?" in den letzten 60 Tagen":""))
+    +li("Längste Serie",rec+(rec===1?" Tag":" Tage"))
     +(fs.length?li("Im Buch unter Freunden",`Platz ${bookRank} von ${fs.length+1}`):li("Freunde","noch keine"))
     +`</ul></div>
   </div>`,true);
+  const sd=document.querySelector(".sd"),tab=p=>{stTab=p;sd.dataset.tab=p;sd.querySelectorAll(".s-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p))};
+  sd.querySelectorAll(".s-tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.p));tab(stTab);
   $("clx").onclick=closeDlg;if($("stGo"))$("stGo").onclick=()=>{closeDlg();go(fr)}}
 function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede eine eigene Welt. Dein Fortschritt wird automatisch gespeichert und online gesichert. Du bekommst gleich einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p>
   <input id="nm" maxlength="20" placeholder="Dein Name" value="${esc(S.name)}"><div class="row"><button class="cta" id="nmOk">Los geht's</button><button id="nmCode">${FIREBASE?"Ich habe schon gespielt: anmelden":"Ich habe schon einen Code"}</button></div>`);
