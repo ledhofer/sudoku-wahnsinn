@@ -256,6 +256,7 @@ body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accen
 .ohead{display:flex;justify-content:space-between;align-items:center}
 .ohead h3{font-size:26px!important;letter-spacing:.06em;text-transform:uppercase}
 .x{width:40px;height:40px;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.saved{font-size:13.5px!important;text-align:center;opacity:.85}#syncMsg:empty{display:none}
 .sect{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2);font-weight:700;margin:6px 0 -6px 4px}
 .card{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 5%,transparent);overflow:hidden}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:16px;font-weight:600;cursor:pointer;padding:14px 16px}
@@ -679,6 +680,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
      ${document.body.dataset.view==="page"&&!document.body.classList.contains("viewing")?'<div class="opt"><span>Diese Seite neu starten<small>Ziffern, Notizen und Zeit dieser Seite zurücksetzen.</small></span><button id="oRestart">Neu starten</button></div>':""}
      <div class="opt"><span>Einführung<small>Die kurze Erklärung vom Anfang noch einmal lesen.</small></span><button id="oIntro">Ansehen</button></div>
      <div class="opt"><span>Sichern und Geräte<small>${linked()?"Dein Fortschritt wird online gesichert.":"Noch nicht gesichert."}</small></span><button id="oSync">${linked()?"Code anzeigen":"Einrichten"}</button></div>
+     ${S.code&&!FIREBASE?'<div class="opt"><span>Anderes Buch öffnen<small>Mit dem Code eines anderen Buchs anmelden.</small></span><button id="oCode">Code eingeben</button></div><div class="opt"><span>Abmelden<small>Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert.</small></span><button id="oOut">Abmelden</button></div>':""}
      <div class="opt"><span>Fortschritt löschen<small>Alle Seiten und Zeiten.</small></span><button id="rs" class="danger">Löschen</button></div>
    </div><p class="sect">So funktioniert's</p><div class="card help">`
    +h("Notizen","Merkzettel im Feld. Ist „Notizen“ an, schreibst du Ziffern klein als Möglichkeiten hinein, statt sie fest einzutragen. Wie mit Bleistift im Rätselheft.")
@@ -690,12 +692,15 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
    +`</div><div class="row"><button class="cta" id="cl">Fertig</button></div>`);
   const done=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh();queueSync(300)};
   $("cl").onclick=done;$("clx").onclick=done;$("oIntro").onclick=()=>{done();introDlg()};if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
+  if($("oCode"))$("oCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();codeDlg(true)};
+  if($("oOut"))$("oOut").onclick=async()=>{if(!await ask("Abmelden?","Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert. Notiere dir vorher den Code, wenn du ihn wieder brauchst: "+showCode(S.code),"Abmelden",true))return;
+    clearTimeout(syncT);try{await pushRemote(S.code)}catch(e){}S.was=S.code;S.code="";S.noCode=1;save();syncLabel();closeDlg();refresh();toast("Abgemeldet. Der Spielstand bleibt auf diesem Gerät.")};
   $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
     S.pages={};S.daily={};S.rz=Date.now();save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
 
 /* ---------- Anmeldung per Code: derselbe Spielstand auf allen Geräten ---------- */
 const API="https://textdb.dev/api/data/sudoku-wahnsinn-",A32="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-let syncT=0,syncing=false,syncAgain=false,syncState="",dirty=false;
+let syncT=0,syncing=false,syncAgain=false,syncState="",dirty=false,lastSync=0;
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>A32[x%32]).join("");
 const showCode=c=>c.replace(/(.{4})(?=.)/g,"$1-"),normCode=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
 async function pullRemote(code){const r=await fetch(API+code,{cache:"no-store"});if(!r.ok)throw new Error("net");const t=(await r.text()).trim();if(!t)return null;
@@ -728,7 +733,7 @@ const pushFb=()=>fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{json:JSON.stringi
 async function pushAll(){const t=[];if(S.code)t.push(pushRemote(S.code));if(user&&fb)t.push(pushFb());await Promise.all(t)}
 async function sync(){if(!linked())return;if(syncing){syncAgain=true;return}syncing=true;
   try{let ch=false;dirty=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(absorb(R))ch=true;stampName();if(adoptName(R))ch=true}
-    save();await pushAll();syncState="ok";
+    save();await pushAll();syncState="ok";lastSync=Date.now();
     if(S.code){try{if(Date.now()-inAt>300000){inAt=Date.now();if(await readInbox()){ch=true;save();await pushAll()}}await publish()}catch(e){}}
     if(ch){if(document.body.dataset.view==="page"){const q=daily?S.daily[daily]:S.pages[cur];if(q!==P)daily?openDaily():openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
   catch(e){syncState="err";dirty=true}
@@ -827,7 +832,7 @@ async function friendsDlg(tab){if(tab)frTab=tab;
   dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div><p id="frInfo">Lade …</p>`);$("clx").onclick=closeDlg;
   let me="";try{if(await ensurePub())me=await pubOf(S.code)}catch(e){}
   if(!$("frInfo"))return;
-  if(!me){$("frInfo").textContent=S.noCode?"Dein Buch ist nicht gesichert. Tippe im Buch oben links auf den Knopf zum Sichern, dann kannst du Freunde hinzufügen.":"Keine Verbindung. Freunde und Rangliste brauchen das Internet.";return}
+  if(!me){$("frInfo").textContent=S.noCode?"Dein Buch ist nicht gesichert. Tippe im Buch oben auf „Geräte“ (am Rechner „Auf allen Geräten spielen“), dann kannst du Freunde hinzufügen.":"Keine Verbindung. Freunde und Rangliste brauchen das Internet.";return}
   drawFriends(me);frAt=Date.now();loadFriends().then(()=>{if($("frList"))drawFriends(me)});publish().catch(()=>{})}
 function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},...activeFriends().map(f=>({f,p:FR[f]||{name:"Freund"}}))];
   const row=(rk,r,v,sub)=>`<div class="${r.me?"me":""}"><i>${rk}</i><span>${esc(r.me?(S.name||"Du")+" (du)":r.p.name||"Freund")}${sub?"<small>"+sub+"</small>":""}</span><em>${v}</em>${r.me?"<b></b>":`<button class="x2" data-rm="${r.f}" aria-label="Entfernen">✕</button>`}</div>`;
@@ -898,18 +903,19 @@ function acctDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
       msg("Der Link ist unterwegs. Öffne die Mail auf diesem Gerät und tippe auf den Link. Schau auch im Spam-Ordner nach.")}catch(e){msg(why(e))}};
   $("ml").onclick=mail;$("em").onkeydown=e=>{if(e.key==="Enter")mail()};$("cd").onclick=()=>codeDlg();$("cl").onclick=()=>{closeDlg();if(!S.name)askName()}}
 function codeDlg(force){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
-  if(S.code&&force!==true){dlg(`<h3>Dein Code</h3><p>Das ist dein Schlüssel zum Buch. Dein Fortschritt wird damit laufend online gesichert. Auf einem anderen Gerät öffnest du einfach deinen Link, oder du tippst dort den Code ein. Heb den Code gut auf und gib ihn nicht weiter: Wer ihn kennt, kann deinen Spielstand ändern.</p>
-    <div class="code">${showCode(S.code)}</div><p id="syncMsg"></p>
+  if(S.code&&force!==true){const own="Nur an dich selbst schicken: Wer diesen Link öffnet, spielt in deinem Buch. Freunde lädst du unter „Freunde“ ein.";
+    const when=()=>syncState==="err"?"Gerade keine Verbindung. Dein Stand bleibt auf diesem Gerät und wird später gesichert.":lastSync?"Zuletzt gesichert: "+(Date.now()-lastSync<90000?"gerade eben":new Date(lastSync).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr"):"Wird gesichert …";
+    dlg(`<div class="ohead"><h3>Geräte</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+    <p>Das ist dein Schlüssel zum Buch. Gib ihn nicht weiter: Wer ihn kennt, kann deinen Spielstand ändern.</p>
+    <div class="code">${showCode(S.code)}</div>
     <div class="row"><button class="cta" id="sh">Link für meine eigenen Geräte</button><button id="cp">Code kopieren</button></div>
-    <p>Nicht an Freunde schicken: Mit diesem Link landen sie in deinem Buch. Für Freunde gibt es eigene Links.</p><div class="row"><button id="toInv">Freund einladen</button><button id="oc">Anderen Code eingeben</button></div>
-    <div class="row"><button id="sy">Jetzt abgleichen</button><button id="lo">Abmelden</button><button id="cl">Fertig</button></div>`);
-    $("toInv").onclick=inviteDlg;$("oc").onclick=()=>codeDlg(true);
-    $("sh").onclick=()=>shareLink(linkFor(S.code,S.name),"Mein Sudoku-Buch",t=>msg(t+" Schick ihn dir selbst und öffne ihn auf dem anderen Gerät."));
+    <p id="syncMsg"></p><p class="saved" id="syncAt">${when()}</p>
+    <div class="row"><button id="cl">Fertig</button></div>`);
+    $("sh").onclick=()=>{msg(own);shareLink(linkFor(S.code,S.name),"Mein Sudoku-Buch",t=>msg(t+" "+own))};
     $("cp").onclick=()=>{try{navigator.clipboard.writeText(showCode(S.code));$("cp").textContent="Kopiert"}catch(e){msg("Kopieren geht hier nicht, bitte abschreiben.")}};
-    $("sy").onclick=async()=>{msg("Gleiche ab …");await sync();msg(syncState==="ok"?"Alles auf dem neuesten Stand.":"Keine Verbindung. Dein Stand bleibt auf diesem Gerät und wird später abgeglichen.")};
-    $("lo").onclick=async()=>{if(await ask("Abmelden?","Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert. Notiere dir vorher den Code, wenn du ihn wieder brauchst.","Abmelden",true)){clearTimeout(syncT);try{await pushRemote(S.code)}catch(e){}S.was=S.code;S.code="";S.noCode=1;save();syncLabel();codeDlg()}};
-    $("cl").onclick=()=>{closeDlg();refresh()};return}
-  dlg(`<h3>${S.code?"Mit anderem Code anmelden":"Sichern und überall spielen"}</h3><p>${S.code?"Du hast schon woanders gespielt? Gib den Code von dort ein, dann geht es hier in deinem Buch weiter. Du findest ihn auf dem anderen Gerät oben im Buch unter „Code“.":"Mit einem Code wird dein Fortschritt online gesichert und du spielst auf Handy, Tablet und Rechner am selben Buch weiter."}</p>
+    $("cl").onclick=$("clx").onclick=()=>{closeDlg();refresh()};
+    sync().then(()=>{const a=$("syncAt");if(a)a.textContent=when()});return}
+  dlg(`<h3>${S.code?"Mit anderem Code anmelden":"Sichern und überall spielen"}</h3><p>${S.code?"Du hast schon woanders gespielt? Gib den Code von dort ein, dann geht es hier in deinem Buch weiter. Du findest ihn auf dem anderen Gerät oben im Buch unter „Geräte“ (am Rechner „Code“).":"Mit einem Code wird dein Fortschritt online gesichert und du spielst auf Handy, Tablet und Rechner am selben Buch weiter."}</p>
    ${S.code?"":'<div class="row"><button class="cta" id="mk">Neuen Code erstellen</button></div><p>Du hast schon einen Code?</p>'}<input id="ci" maxlength="16" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
    <p id="syncMsg"></p><div class="row"><button id="li">Mit Code anmelden</button><button id="cl">Schließen</button></div>`);
   if($("mk"))$("mk").onclick=async()=>{const c=newCode();msg("Erstelle Code …");try{await pushRemote(c);S.code=c;delete S.noCode;syncState="ok";if(!S.name)S.name="Gast";save();syncLabel();codeDlg()}catch(e){msg("Keine Verbindung. Bitte später noch einmal versuchen.")}};
