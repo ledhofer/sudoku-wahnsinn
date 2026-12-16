@@ -551,7 +551,7 @@ function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
    +`</div><div class="row"><button class="cta" id="cl">Los geht's</button></div>`);
   S.intro=1;save();$("cl").onclick=$("clx").onclick=closeDlg;$("cl").focus({preventScroll:true});$("dlgBox").scrollTop=0}
 const maybeIntro=()=>{if(S.name&&!S.intro&&location.hash!=="#/buch"&&document.body.dataset.view==="book"&&!$("dlg").classList.contains("on"))introDlg()};
-function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede eine eigene Welt. Dein Fortschritt wird automatisch gespeichert und online gesichert (nur der Spielstand, nicht dein Name). Du bekommst gleich einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p>
+function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede eine eigene Welt. Dein Fortschritt wird automatisch gespeichert und online gesichert. Du bekommst gleich einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p>
   <input id="nm" maxlength="20" placeholder="Dein Name" value="${esc(S.name)}"><div class="row"><button class="cta" id="nmOk">Los geht's</button><button id="nmCode">${FIREBASE?"Ich habe schon gespielt: anmelden":"Ich habe schon einen Code"}</button></div>`);
   const ok=async()=>{S.name=$("nm").value.trim()||"Gast";save();closeDlg();showBook();if(!FIREBASE)autoCode();maybeIntro()};
   $("nmOk").onclick=ok;$("nm").onkeydown=e=>{if(e.key==="Enter")ok()};$("nmCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;syncDlg()};$("nm").focus()}
