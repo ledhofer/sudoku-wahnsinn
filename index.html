@@ -723,18 +723,18 @@ async function friendsDlg(tab){if(tab)frTab=tab;
   if(!me){$("frInfo").textContent=S.noCode?"Dein Buch ist nicht gesichert. Tippe im Buch oben links auf den Knopf zum Sichern, dann kannst du Freunde hinzufügen.":"Keine Verbindung. Freunde und Rangliste brauchen das Internet.";return}
   drawFriends(me);frAt=Date.now();loadFriends().then(()=>{if($("frList"))drawFriends(me)});publish().catch(()=>{})}
 function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},...activeFriends().map(f=>({f,p:FR[f]||{name:"Freund"}}))];
-  const row=(rk,r,v,sub)=>`<div class="${r.me?"me":""}"><i>${rk}</i><span>${esc(r.me?(S.name||"Du")+" (du)":r.p.name||"Freund")}<small>${sub}</small></span><em>${v}</em>${r.me?"<b></b>":`<button class="x2" data-rm="${r.f}" aria-label="Entfernen">✕</button>`}</div>`;
+  const row=(rk,r,v,sub)=>`<div class="${r.me?"me":""}"><i>${rk}</i><span>${esc(r.me?(S.name||"Du")+" (du)":r.p.name||"Freund")}${sub?"<small>"+sub+"</small>":""}</span><em>${v}</em>${r.me?"<b></b>":`<button class="x2" data-rm="${r.f}" aria-label="Entfernen">✕</button>`}</div>`;
   let list;
   if(frTab==="day"){const dn=rows.filter(r=>r.p.daily&&r.p.daily[k]).sort((a,b)=>a.p.daily[k][0]-b.p.daily[k][0]),op=rows.filter(r=>!(r.p.daily&&r.p.daily[k]));
     const ser=r=>r.p.streak>1?" · Serie "+r.p.streak:"";
     list=dn.map((r,i)=>row(i+1,r,fmt(r.p.daily[k][0]),(r.p.daily[k][1]?r.p.daily[k][1]+(r.p.daily[k][1]===1?" Hilfe":" Hilfen"):"ohne Hilfe")+ser(r))).join("")+op.map(r=>row("–",r,"offen","noch nicht gelöst"+ser(r))).join("")}
   else{rows.sort((a,b)=>(b.p.solved||0)-(a.p.solved||0)||(b.p.stars||0)-(a.p.stars||0));
-    list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)>=N?"fertig":r.p.at?"Seite "+r.p.at:(r.p.solved||0)+" gelöst",(r.p.solved||0)+" gelöst · "+(r.p.stars||0)+" Sterne")).join("")}
+    list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)>=N?"fertig":r.p.at?"Seite "+r.p.at:(r.p.solved||0)+" gelöst","")).join("")}
   const meDone=(S.daily[k]||{}).done;
   dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
    <p class="sect">Rangliste</p>
    <div class="tabs"><button data-t="day" class="${frTab==="day"?"on":""}">Tagesseite</button><button data-t="book" class="${frTab==="book"?"on":""}">Gesamt</button></div>
-   <p class="tabNote">${frTab==="day"?"Wer hat die Tagesseite von heute am schnellsten gelöst? Beginnt jeden Tag neu.":"Wer ist im Buch am weitesten? Rechts steht die Seite, an der jemand gerade ist. Sortiert wird nach gelösten Seiten, bei Gleichstand nach Sternen. Sterne je Seite: 3 ohne Hilfe, 2 bei höchstens zwei Hilfen, sonst 1. Die Zeit spielt dafür keine Rolle."}</p>
+   <p class="tabNote">${frTab==="day"?"Wer hat die Tagesseite von heute am schnellsten gelöst? Beginnt jeden Tag neu.":"Wer ist im Buch am weitesten? Rechts steht die Seite, an der jemand gerade ist."}</p>
    <div class="rank" id="frList">${list}</div>
    ${rows.length<2?"<p>Noch keine Freunde in der Liste. Gib unten einen Freundescode ein oder schick deinen eigenen weiter.</p>":""}
    ${frTab==="day"&&!meDone?'<div class="row"><button class="cta" id="frPlay">Tagesseite spielen</button></div>':""}
