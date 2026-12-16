@@ -474,7 +474,7 @@ function showBook(){stopTimer();document.body.dataset.view="book";const fr=front
   $("cont").firstChild.textContent=solved===N?"Alles gelöst":solved||started?"Weiterspielen":"Buch aufschlagen";
   $("contSub").textContent=`Seite ${fr} · ${DIFF[BOOK[fr-1][2]]} · ${T.W.name}`;
   syncLabel();$("warn").hidden=canSave;
-  const cur=document.querySelector(".tile.cur");if(cur&&location.hash.length<3)setTimeout(()=>cur.scrollIntoView({block:"center",behavior:"smooth"}),400)}
+  scrollTo(0,0)}
 $("grid").onclick=e=>{const t=e.target.closest(".tile");if(!t)return;const n=+t.dataset.n;
   if(unlocked(n))go(n);else{fxClass(t,"shakeT",300);tone(110,.15,.1,0,"sawtooth")}};
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("grid").dataset.f=b.dataset.f;
@@ -495,7 +495,7 @@ $("dlgBox").addEventListener("keydown",e=>e.stopPropagation());
 $("dlgBox").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(k==="snd")S.snd=e.target.checked;else S.set[k]=e.target.checked;save();applySet();tone(523,.08)});
 function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede eine eigene Welt. Dein Fortschritt wird automatisch gespeichert und online gesichert (nur der Spielstand, nicht dein Name). Du bekommst gleich einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p>
   <input id="nm" maxlength="20" placeholder="Dein Name" value="${esc(S.name)}"><div class="row"><button class="cta" id="nmOk">Los geht's</button><button id="nmCode">${FIREBASE?"Ich habe schon gespielt: anmelden":"Ich habe schon einen Code"}</button></div>`);
-  const ok=async()=>{S.name=$("nm").value.trim()||"Gast";save();closeDlg();showBook();if(!FIREBASE&&await autoCode())codeDlg()};
+  const ok=async()=>{S.name=$("nm").value.trim()||"Gast";save();closeDlg();showBook();if(!FIREBASE)autoCode()};
   $("nmOk").onclick=ok;$("nm").onkeydown=e=>{if(e.key==="Enter")ok()};$("nmCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;syncDlg()};$("nm").focus()}
 function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</small></span><input type="checkbox" data-k="${k}" ${(k==="snd"?S.snd:S.set[k])?"checked":""}></label>`;
   const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
