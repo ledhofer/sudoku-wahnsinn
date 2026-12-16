@@ -26,7 +26,10 @@ button,.cell{touch-action:manipulation}
 html{-webkit-text-size-adjust:100%}
 body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 input,textarea,.code{-webkit-user-select:text;user-select:text}
-#links{display:flex;justify-content:center;gap:18px}#optLink{display:none}
+#links{display:flex;justify-content:center;gap:18px}
+#doneBox small{display:block;font-size:12.5px;font-weight:400;opacity:.8;margin-top:4px;letter-spacing:0}
+body.viewing #pad,body.viewing #tNotes,body.viewing #tErase,body.viewing #tUndo,body.viewing #tCheck,body.viewing #tHint{opacity:.3;pointer-events:none}
+body.viewing #restart{display:none}#optLink{display:none}
 button:disabled{opacity:.3;cursor:not-allowed}
 button:focus-visible,.cell:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -94,7 +97,7 @@ h1 b{color:var(--accent2)}
 .tile[data-s=lock]{opacity:.42;filter:saturate(.6);cursor:not-allowed}
 .tile[data-s=lock]:hover{translate:none}
 @media(hover:none){.tile:hover{background:linear-gradient(140deg,var(--tb) 35%,color-mix(in srgb,var(--a) 45%,var(--tb)))}}
-.tile[data-s=done]{overflow:hidden;cursor:default;border-color:var(--a);
+.tile[data-s=done]{overflow:hidden;border-color:var(--a);
   background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--tb) 14%,transparent) 7px 9px),linear-gradient(140deg,var(--a),color-mix(in srgb,var(--a) 78%,var(--tb)));
   color:var(--tb)}
 .tile[data-s=done] .st{color:var(--tb)}
@@ -507,7 +510,7 @@ function showBook(){stopTimer();document.body.dataset.view="book";const fr=front
   let html="";
   for(let n=1;n<=N;n++){const d=BOOK[n-1][2],T=themeOf(n),p=S.pages[n],dn=isDone(n),s=dn?"done":unlocked(n)?"open":"lock";
     if(dn){solved++;done[d]++;stars+=p.stars||1}
-    html+=`<button class="tile${n===fr&&!dn?" cur":""}" data-n="${n}" data-d="${d}" data-s="${s}" style="--a:${T.vars.accent};--a2:${T.vars.accent2};--tb:${T.vars.bg};--tf:${T.vars.fg}" title="Seite ${n} · ${DIFF[d]} · ${T.W.name}${dn?" · abgeschlossen":""}" aria-label="Seite ${n}, ${DIFF[d]}, ${s==="lock"?"gesperrt":s==="done"?"abgeschlossen":"offen"}">`
+    html+=`<button class="tile${n===fr&&!dn?" cur":""}" data-n="${n}" data-d="${d}" data-s="${s}" style="--a:${T.vars.accent};--a2:${T.vars.accent2};--tb:${T.vars.bg};--tf:${T.vars.fg}" title="Seite ${n} · ${DIFF[d]} · ${T.W.name}${dn?" · abgeschlossen, zum Ansehen":""}" aria-label="Seite ${n}, ${DIFF[d]}, ${s==="lock"?"gesperrt":s==="done"?"abgeschlossen, ansehen":"offen"}">`
       +`<b>${n}</b>${dn?CHECK+`<span class="st">${"★".repeat(p.stars||1)}</span>`:s==="lock"?LOCK:`<span class="dots">${"<i></i>".repeat(d+1)}</span>`}</button>`}
   $("grid").innerHTML=html;
   $("pSolved").textContent=solved;document.body.style.setProperty("--prog",solved/N);
@@ -522,7 +525,6 @@ function showBook(){stopTimer();document.body.dataset.view="book";const fr=front
   syncLabel();$("warn").hidden=canSave;
   scrollTo(0,0)}
 $("grid").onclick=e=>{const t=e.target.closest(".tile");if(!t)return;const n=+t.dataset.n;
-  if(isDone(n)){const p=S.pages[n]||{},z=p.bt||p.t;fxClass(t,"shakeT",300);toast("Seite "+n+" ist abgeschlossen · "+"★".repeat(p.stars||1)+(z?" · "+fmt(z):""));return}
   if(unlocked(n))go(n);else{fxClass(t,"shakeT",300);tone(110,.15,.1,0,"sawtooth")}};
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("grid").dataset.f=b.dataset.f;
   document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on",x===b))};
@@ -544,7 +546,7 @@ function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
   dlg(`<div class="ohead"><h3>Hallo ${esc(S.name||"Gast")}</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
    <p>Rätselheft zuhause vergessen? Oder einfach Lust, dich mit deinen Freunden zu messen? Das ist dein Sudoku-Buch für unterwegs. 300 Seiten, und keine sieht aus wie die andere.</p>
    <div class="card help">`
-   +h("Das Buch","Immer die nächsten drei Seiten sind offen. Leicht, Mittel und Schwer kommen bunt gemischt.")
+   +h("Das Buch","Immer die nächsten drei Seiten sind offen. Leicht, Mittel und Schwer kommen bunt gemischt. Gelöste Seiten kannst du dir weiter ansehen.")
    +h("Wie im Heft","Fehler findest du selbst. „Prüfen“ und „Tipp“ helfen, kosten aber Sterne.")
    +h("Tagesseite","Jeden Tag ein Sudoku, für alle dasselbe. Der erste Versuch zählt.")
    +h("Freunde","Codes tauschen und in der Rangliste sehen, wer schneller war.")
@@ -567,7 +569,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
    +o("snd","Ton","Jede Welt klingt anders.")
    +`</div><p class="sect">Dein Buch</p><div class="card">
      <label class="opt"><span>Name</span><input type="text" id="nm" maxlength="20" value="${esc(S.name)}"></label>
-     ${document.body.dataset.view==="page"?'<div class="opt"><span>Diese Seite neu starten<small>Ziffern, Notizen und Zeit dieser Seite zurücksetzen.</small></span><button id="oRestart">Neu starten</button></div>':""}
+     ${document.body.dataset.view==="page"&&!document.body.classList.contains("viewing")?'<div class="opt"><span>Diese Seite neu starten<small>Ziffern, Notizen und Zeit dieser Seite zurücksetzen.</small></span><button id="oRestart">Neu starten</button></div>':""}
      <div class="opt"><span>Einführung<small>Die kurze Erklärung vom Anfang noch einmal lesen.</small></span><button id="oIntro">Ansehen</button></div>
      <div class="opt"><span>Sichern und Geräte<small>${linked()?"Dein Fortschritt wird online gesichert.":"Noch nicht gesichert."}</small></span><button id="oSync">${linked()?"Code anzeigen":"Einrichten"}</button></div>
      <div class="opt"><span>Fortschritt löschen<small>Alle Seiten, Sterne und Zeiten.</small></span><button id="rs" class="danger">Löschen</button></div>
@@ -843,7 +845,8 @@ function render(popAt){const sr=sel/9|0,sc=sel%9,sv=val[sel],cnt=Array(10).fill(
   padBtns.forEach((b,k)=>{b.innerHTML=`${k+1}<small>${Math.max(9-cnt[k+1],0)||"·"}</small>`;b.classList.toggle("out",cnt[k+1]>=9)});
   $("errs").textContent=P.e;$("time").textContent=fmt(P.t);$("tNotes").classList.toggle("on",notesMode);$("tUndo").disabled=!undo.length;showFlow();
   const db=$("doneBox"),ok=solved();db.style.display=(ok&&P.done)||(full()&&!ok)?"block":"none";
-  if(ok&&P.done)db.innerHTML=`<b>${"★".repeat(P.stars||1)}</b>Gelöst · Bestzeit ${fmt(P.bt||P.t)}`;
+  const view=ok&&!!P.done&&!daily;document.body.classList.toggle("viewing",view);
+  if(ok&&P.done){const fl=friendLine();db.innerHTML=`<b>${"★".repeat(P.stars||1)}</b>Gelöst · Bestzeit ${fmt(P.bt||P.t)}${view?"<small>Abgeschlossen. Diese Seite ist nur noch zum Ansehen.</small>":""}${fl?"<small>"+esc(fl)+"</small>":""}`}
   else if(full())db.innerHTML=`Alles ausgefüllt, aber noch nicht richtig.<br><button id="showWrong">Fehler zeigen</button>`}
 $("doneBox").onclick=e=>{if(e.target.id==="showWrong")check()};
 function showFlow(){$("combo").textContent="×"+flow;document.body.style.setProperty("--heat",Math.min(flow/12,1))}
@@ -903,14 +906,14 @@ function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){
 $("tNotes").onclick=toggleNotes;
 $("optLink").onclick=optDlg;$("gear").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
 $("tHint").onclick=()=>{if(!given[sel]&&val[sel]!==+SOL[sel]&&!locked())place(+SOL[sel],true)};
-$("restart").onclick=async()=>{const n=cur,dk=daily;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf "+(dk?"der Tagesseite":"Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Sterne und Bestzeit bleiben erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
+$("restart").onclick=async()=>{const n=cur,dk=daily;if(locked()&&!dk)return;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf "+(dk?"der Tagesseite":"Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Sterne und Bestzeit bleiben erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
   P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();dk?openDaily():openPage(cur)};
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
   if(flow>0&&Date.now()-lastPlace>4000){flow--;lastPlace=Date.now();showFlow()}},1000)}
 function stopTimer(){clearInterval(timer);timer=0;if(P)save()}
 
 /* ---------- Navigation: Umblättern ---------- */
-function go(n){if(n&&n!=="d"&&!canOpen(n)&&!preview)return;tone(180,.18,.06,0,"triangle");
+function go(n){if(n&&n!=="d"&&!unlocked(n)&&!preview)return;tone(180,.18,.06,0,"triangle");
   fxClass($("view"),"flip",520);setTimeout(()=>{const h=n==="d"?"#/heute":n?(preview?"#/vorschau/":"#/seite/")+n:"#/";
     if(location.hash!==h)history.pushState(null,"",h);route()},255)}
 function route(){$("win").classList.remove("on");const cm=location.hash.match(/^#\/code\/([A-Za-z0-9-]+)(?:\/(.+))?/);
@@ -923,7 +926,7 @@ function route(){$("win").classList.remove("on");const cm=location.hash.match(/^
     addFriend(fm[1]).then(r=>{toast(r.msg);if(r.ok&&!$("dlg").classList.contains("on"))friendsDlg("book")});return}
   if(location.hash==="#/heute"){preview=false;openDaily();return}
   const m=location.hash.match(/^#\/(seite|vorschau)\/(\d+)/);preview=!!m&&m[1]==="vorschau";
-  const n=m?+m[2]:0;if(n>=1&&n<=N&&(preview||canOpen(n)))openPage(n);else showBook()}
+  const n=m?+m[2]:0;if(n>=1&&n<=N&&(preview||unlocked(n)))openPage(n);else showBook()}
 addEventListener("popstate",route);addEventListener("hashchange",route);
 addEventListener("keydown",e=>{if(document.body.dataset.view!=="page"||$("dlg").classList.contains("on")||$("cfm").classList.contains("on"))return;
   if(e.key>="1"&&e.key<="9")input(+e.key);
