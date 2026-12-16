@@ -121,7 +121,8 @@ h1 b{color:var(--accent2)}
 .nav{display:flex;gap:6px}
 main{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:20px 40px;padding:6px clamp(10px,3vw,28px) 30px}
 .stage{position:relative;perspective:1100px}
-.tilt{transform-style:preserve-3d;transition:transform .15s ease-out;position:relative}
+.tilt{transform-style:preserve-3d;transition:transform .15s ease-out;position:relative;pointer-events:none}
+.tilt .board{pointer-events:auto}
 .disk{display:none;position:absolute;left:50%;top:50%;width:150%;height:150%;translate:-50% -50%;border-radius:50%;
   background:conic-gradient(from 0deg,transparent 0 8%,var(--accent2) 18%,var(--given) 27%,transparent 40%,var(--accent2) 58%,var(--accent) 70%,transparent 84%);
   -webkit-mask:radial-gradient(circle,transparent 46%,#000 54%,#000 62%,transparent 71%);mask:radial-gradient(circle,transparent 46%,#000 54%,#000 62%,transparent 71%);
@@ -452,7 +453,7 @@ function dayPuzzle(k){if(dayCache[k])return dayCache[k];let seed=hashStr("tag"+k
   return dayCache[k]={p:pz,s:sol,d,theme:1+hashStr("welt"+k)%N}}
 function streak(){let n=0;const d=new Date();if(!(S.daily[today()]||{}).done)d.setDate(d.getDate()-1);
   while((S.daily[fmtD(d)]||{}).done){n++;d.setDate(d.getDate()-1)}return n}
-const applySet=()=>document.body.classList.toggle("calm",!!S.set.calm);applySet();
+const applySet=()=>{document.body.classList.toggle("calm",!!S.set.calm);const t=document.getElementById("tilt");if(t&&S.set.calm)t.style.transform=""};applySet();
 const pg=n=>S.pages[n]||(S.pages[n]={v:"0".repeat(81),t:0,e:0});
 const isDone=n=>!!(S.pages[n]&&S.pages[n].done);
 function frontier(){for(let n=1;n<=N;n++)if(!isDone(n))return n;return N}
@@ -812,7 +813,12 @@ function codeDlg(force){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t}
 const board=$("board"),cells=[];
 for(let i=0;i<81;i++){const r=i/9|0,c=i%9,el=document.createElement("div");
   el.className="cell"+(c===8?" eR":c%3===2?" bR":"")+(r===8?" eB":r%3===2?" bB":"");
-  el.onclick=()=>{sel=i;render()};board.appendChild(el);cells.push(el)}
+  board.appendChild(el);cells.push(el)}
+function pick(e){let c=e.target.closest&&e.target.closest(".cell");
+  if(!c&&e.clientX!==undefined)c=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest(".cell")).find(Boolean);
+  const i=cells.indexOf(c);if(i>=0&&i!==sel){sel=i;render()}}
+document.querySelector(".stage").addEventListener("pointerdown",e=>{if(e.button)return;pick(e)});
+document.querySelector(".stage").addEventListener("click",pick);
 const padBtns=[];for(let n=1;n<=9;n++){const b=document.createElement("button");b.onclick=()=>input(n);$("pad").appendChild(b);padBtns.push(b)}
 {const b=document.createElement("button");b.id="padErase";b.setAttribute("aria-label","Feld leeren");b.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>';b.onclick=()=>erase();$("pad").appendChild(b)}
 const UNITS=[];for(let k=0;k<9;k++){const a=[0,1,2,3,4,5,6,7,8];UNITS.push(a.map(c=>k*9+c),a.map(r=>r*9+k),a.map(j=>((k/3|0)*3+(j/3|0))*9+(k%3)*3+j%3))}
@@ -937,7 +943,8 @@ addEventListener("keydown",e=>{if(document.body.dataset.view!=="page"||$("dlg").
   else if(e.key==="Escape")go(0);
   const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];
   if(mv){const t=sel+mv;if(t>=0&&t<81&&(Math.abs(mv)===9||(t/9|0)===(sel/9|0))){sel=t;render()}e.preventDefault()}});
-addEventListener("mousemove",e=>{if(document.body.dataset.view!=="page")return;const k=TH.W.id==="hole"?10:5,x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+const noTilt=()=>S.set.calm||matchMedia("(hover:none)").matches;
+addEventListener("mousemove",e=>{if(document.body.dataset.view!=="page")return;if(noTilt()){if($("tilt").style.transform)$("tilt").style.transform="";return}const k=TH.W.id==="hole"?10:5,x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
   $("tilt").style.transform=`rotateY(${x*k}deg) rotateX(${-y*k}deg)`});
 addEventListener("visibilitychange",()=>{if(document.hidden){save();if(!dirty)return;clearTimeout(syncT);if(S.code)pushRemote(S.code,true).then(()=>{dirty=false}).catch(()=>{});if(user&&fb)pushFb().catch(()=>{})}else sync()});
 addEventListener("pagehide",save);
