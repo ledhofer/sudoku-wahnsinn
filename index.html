@@ -48,6 +48,22 @@ h1 b{color:var(--accent2)}
   box-shadow:0 0 30px color-mix(in srgb,var(--accent) 45%,transparent)}
 @media(hover:hover){.cta:hover{background:var(--accent2);border-color:var(--accent2)}}
 .cta small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.heroBtns{display:flex;flex-direction:column;gap:10px;min-width:260px}
+.day{padding:12px 22px;border-radius:14px;font-size:17px;font-weight:700;border:1px solid var(--accent2);letter-spacing:.03em}
+.day small{display:block;font-weight:500;font-size:13px;color:var(--dim);margin-top:2px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;padding:10px;border-radius:99px;font-size:15px}
+.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+.rank{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rank>div{display:grid;grid-template-columns:30px 1fr auto 30px;align-items:center;gap:10px;padding:11px 12px;font-size:16px}
+.rank>div+div{border-top:1px solid var(--line)}
+.rank .me{background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:700}
+.rank i{font-style:normal;color:var(--accent2);font-weight:800;text-align:center;font-size:18px}
+.rank span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank span small{display:block;font-size:12px;color:var(--dim);font-weight:400}
+.rank em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+.rank .x2{width:30px;height:30px;border-radius:50%;padding:0;font-size:12px;opacity:.55}
+.addRow{display:flex;gap:8px}.addRow input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em;font-family:Consolas,Menlo,monospace}.addRow button{padding:0 18px;flex:none}
+#winFr{font-size:15px;max-width:92vw;line-height:1.5}#winFr:empty{display:none}
 .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s;box-shadow:0 0 12px var(--accent2)}
 
@@ -281,7 +297,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
   .notes{font-size:calc(var(--size)/38);padding:1px}
   #book{padding:calc(14px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom));gap:16px}
   h1{font-size:22px}.prog strong{font-size:44px}
-  .hero{padding:16px;gap:14px}.hero .cta{width:100%;padding:16px}
+  .hero{padding:16px;gap:14px}.heroBtns{width:100%}.hero .cta{width:100%;padding:16px}.day{padding:13px}
   .who{width:100%}.who button{flex:1;padding:0 6px;min-height:44px;font-size:13px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips button{flex:none;min-height:40px;padding:0 16px}
   #grid{grid-template-columns:repeat(6,1fr);gap:7px}.tile{border-radius:11px}.tile b{font-size:19px}
@@ -340,7 +356,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
   <section id="book">
     <header class="bhead">
       <div><p class="kicker" id="owner">Das Buch der 300</p><h1>Sudoku <b>Wahnsinn</b></h1></div>
-      <div class="who"><button id="syncBtn">Auf allen Geräten spielen</button><button id="invBtn">Freund einladen</button><button id="optBtn">Optionen</button></div>
+      <div class="who"><button id="syncBtn">Auf allen Geräten spielen</button><button id="frBtn">Freunde</button><button id="optBtn">Optionen</button></div>
     </header>
     <div class="hero">
       <div class="prog">
@@ -348,7 +364,8 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
         <div class="meter"><i></i></div>
         <div class="split" id="split"></div>
       </div>
-      <button class="cta" id="cont">Weiterspielen<small id="contSub"></small></button>
+      <div class="heroBtns"><button class="cta" id="cont">Weiterspielen<small id="contSub"></small></button>
+        <button class="day" id="dayBtn">Tagesseite<small id="daySub"></small></button></div>
     </div>
     <p class="warn" id="hint" hidden>Dein Fortschritt liegt bisher nur auf diesem Gerät. Tippe oben auf den Knopf, dann ist er gesichert und du kannst überall weiterspielen.</p>
     <p class="warn" id="warn" hidden>Hinweis: In dieser Vorschau kann der Browser nichts speichern. Der Fortschritt hält nur, bis der Tab geschlossen wird.</p>
@@ -387,8 +404,8 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
 </div>
 <div id="flash"></div>
 <div id="toast"></div>
-<div id="win" class="ovl"><h3 id="winT">GELÖST</h3><div class="stars" id="winStars"></div><p id="winsub"></p>
-  <div class="row"><button class="cta" id="winNext">Umblättern ›</button><button id="winBook">Zum Buch</button></div></div>
+<div id="win" class="ovl"><h3 id="winT">GELÖST</h3><div class="stars" id="winStars"></div><p id="winsub"></p><p id="winFr"></p>
+  <div class="row"><button class="cta" id="winNext">Umblättern ›</button><button id="winRank">Rangliste</button><button id="winBook">Zum Buch</button></div></div>
 <div id="dlg" class="ovl"><div id="dlgBox"></div></div>
 <div id="cfm" class="ovl"><div id="cfmBox"></div></div>
 <canvas id="fx"></canvas>
@@ -403,11 +420,27 @@ const fmt=s=>String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- Spielstand ---------- */
-let S={name:"",snd:true,last:1,pages:{},code:"",set:{check:false,dup:true,calm:false}},canSave=true;
+let S={name:"",snd:true,last:1,pages:{},daily:{},friends:{},code:"",set:{check:false,dup:true,calm:false}},canSave=true;
 try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,o);S.set=Object.assign({check:false,dup:true,calm:false},o.set)}catch(e){canSave=false}
 // Umstellung auf Buchstand 2: gelöste Seiten merken nur noch das Ergebnis, ausgetauschte schwere Seiten beginnen neu
 if(S.bv!==2){for(const n in S.pages){const x=S.pages[n];if(x.done){delete x.v;delete x.n}else if(BOOK[n-1]&&BOOK[n-1][2]===2){x.v="0".repeat(81);delete x.n}}S.bv=2}
 const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}};
+if(!S.daily||typeof S.daily!=="object")S.daily={};if(!S.friends||typeof S.friends!=="object")S.friends={};
+/* ---------- Tagesseite: jeden Tag ein Rätsel, für alle dasselbe ---------- */
+const fmtD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),today=()=>fmtD(new Date());
+const dayLabel=k=>{const d=new Date(k+"T12:00:00");return["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]+", "+d.getDate()+"."+(d.getMonth()+1)+"."};
+function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const dayCache={};
+// Nimmt ein Buchrätsel passender Stufe und verwürfelt es (Ziffern, Reihen, Spalten, Spiegelung): gültig, eindeutig, aber nicht wiederzuerkennen.
+function dayPuzzle(k){if(dayCache[k])return dayCache[k];let seed=hashStr("tag"+k);
+  const r=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  const d=[2,0,0,1,1,1,2][new Date(k+"T12:00:00").getDay()],pool=[];BOOK.forEach((x,i)=>{if(x[2]===d)pool.push(i)});
+  const src=BOOK[pool[r()*pool.length|0]],perm=sh([1,2,3,4,5,6,7,8,9]),line=()=>{const o=[];for(const x of sh([0,1,2]))for(const y of sh([0,1,2]))o.push(x*3+y);return o},rows=line(),cols=line(),tr=r()<.5;
+  let pz="",sol="";for(let i=0;i<81;i++){let a=rows[i/9|0],b=cols[i%9];if(tr)[a,b]=[b,a];const j=a*9+b;pz+=src[0][j]==="0"?"0":perm[src[0][j]-1];sol+=perm[src[1][j]-1]}
+  return dayCache[k]={p:pz,s:sol,d,theme:1+hashStr("welt"+k)%N}}
+function streak(){let n=0;const d=new Date();if(!(S.daily[today()]||{}).done)d.setDate(d.getDate()-1);
+  while((S.daily[fmtD(d)]||{}).done){n++;d.setDate(d.getDate()-1)}return n}
 const applySet=()=>document.body.classList.toggle("calm",!!S.set.calm);applySet();
 const pg=n=>S.pages[n]||(S.pages[n]={v:"0".repeat(81),t:0,e:0});
 const isDone=n=>!!(S.pages[n]&&S.pages[n].done);
@@ -473,6 +506,9 @@ function showBook(){stopTimer();document.body.dataset.view="book";const fr=front
   const T=themeOf(fr),started=S.pages[fr]&&/[1-9]/.test(S.pages[fr].v||"");
   $("cont").firstChild.textContent=solved===N?"Alles gelöst":solved||started?"Weiterspielen":"Buch aufschlagen";
   $("contSub").textContent=`Seite ${fr} · ${DIFF[BOOK[fr-1][2]]} · ${T.W.name}`;
+  {const k=today(),D=dayPuzzle(k),x=S.daily[k]||{},st=streak();
+   $("daySub").textContent=dayLabel(k)+" · "+DIFF[D.d]+(x.done?" · gelöst in "+fmt((x.r||[x.bt||0])[0]):/[1-9]/.test(x.v||"")?" · angefangen":"")+(st>0?" · Serie "+st:"")}
+  if(S.pub&&Date.now()-frAt>120000){frAt=Date.now();loadFriends().catch(()=>{})}
   syncLabel();$("warn").hidden=canSave;
   scrollTo(0,0)}
 $("grid").onclick=e=>{const t=e.target.closest(".tile");if(!t)return;const n=+t.dataset.n;
@@ -480,7 +516,7 @@ $("grid").onclick=e=>{const t=e.target.closest(".tile");if(!t)return;const n=+t.
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("grid").dataset.f=b.dataset.f;
   document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on",x===b))};
 $("cont").onclick=()=>go(frontier());
-$("syncBtn").onclick=()=>syncDlg();$("invBtn").onclick=inviteDlg;$("optBtn").onclick=optDlg;
+$("syncBtn").onclick=()=>syncDlg();$("frBtn").onclick=()=>friendsDlg();$("dayBtn").onclick=()=>go("d");$("optBtn").onclick=optDlg;
 
 function dlg(html){$("dlgBox").innerHTML=html;$("dlg").classList.add("on")}
 const closeDlg=()=>$("dlg").classList.remove("on");
@@ -522,7 +558,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
   const done=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh()};
   $("cl").onclick=done;$("clx").onclick=done;if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
   $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten, Sterne und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
-    S.pages={};save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
+    S.pages={};S.daily={};save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
 
 /* ---------- Anmeldung per Code: derselbe Spielstand auf allen Geräten ---------- */
 const API="https://textdb.dev/api/data/sudoku-wahnsinn-",A32="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -532,12 +568,18 @@ const showCode=c=>c.replace(/(.{4})(?=.)/g,"$1-"),normCode=s=>s.toUpperCase().re
 async function pullRemote(code){const r=await fetch(API+code,{cache:"no-store"});if(!r.ok)throw new Error("net");const t=(await r.text()).trim();if(!t)return null;
   let o=null;try{o=JSON.parse(t)}catch(e){}return o&&typeof o.pages==="object"?o:null}
 function pushRemote(code,keepalive){return fetch(API+code,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:!!keepalive,
-  body:JSON.stringify({v:1,u:Date.now(),pages:S.pages})}).then(r=>{if(!r.ok)throw new Error("net")})}
-function mergePages(R){let ch=false;for(const n in R){const a=S.pages[n],b=R[n];if(!b||typeof b!=="object"||!BOOK[n-1])continue;
-    if(!a){S.pages[n]=b;ch=true;continue}
+  body:JSON.stringify({v:1,u:Date.now(),pages:S.pages,daily:S.daily,friends:S.friends})}).then(r=>{if(!r.ok)throw new Error("net")})}
+function mergeMap(T,R,ok){let ch=false;for(const n in R||{}){const a=T[n],b=R[n];if(!b||typeof b!=="object"||!ok(n))continue;
+    if(!a){T[n]=b;ch=true;continue}
     const m=(b.u||0)>(a.u||0)?Object.assign({},b):a;if(m!==a)ch=true;
     if(a.done||b.done){m.done=true;m.stars=Math.max(a.stars||0,b.stars||0)||1;const bt=Math.min(a.bt||1e9,b.bt||1e9);if(bt<1e9)m.bt=bt}
-    S.pages[n]=m}
+    if(a.r||b.r)m.r=!a.r?b.r:!b.r?a.r:a.r[0]<=b.r[0]?a.r:b.r;
+    T[n]=m}
+  return ch}
+const mergePages=R=>mergeMap(S.pages,R,n=>!!BOOK[n-1]);
+// Nimmt alles aus einem entfernten Stand auf: Buchseiten, Tagesseiten, Freundesliste.
+function absorb(R){let ch=mergePages(R.pages);if(mergeMap(S.daily,R.daily,k=>/^\d{4}-\d\d-\d\d$/.test(k)))ch=true;
+  for(const f in R.friends||{}){const t=+R.friends[f]||0;if(/^[A-Z0-9]{8}$/.test(f)&&Math.abs(t)>Math.abs(S.friends[f]||0)){S.friends[f]=t;ch=true}}
   return ch}
 const linked=()=>!!(S.code||user);
 async function pullAll(){const out=[];if(S.code){const R=await pullRemote(S.code);if(R)out.push(R)}
@@ -546,9 +588,10 @@ async function pullAll(){const out=[];if(S.code){const R=await pullRemote(S.code
 const pushFb=()=>fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{json:JSON.stringify({v:1,pages:S.pages,name:S.name}),u:Date.now()});
 async function pushAll(){const t=[];if(S.code)t.push(pushRemote(S.code));if(user&&fb)t.push(pushFb());await Promise.all(t)}
 async function sync(){if(!linked())return;if(syncing){syncAgain=true;return}syncing=true;
-  try{let ch=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(mergePages(R.pages))ch=true;if(!S.name&&R.name){S.name=String(R.name).slice(0,20);ch=true}}
+  try{let ch=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(absorb(R))ch=true;if(!S.name&&R.name){S.name=String(R.name).slice(0,20);ch=true}}
     save();await pushAll();syncState="ok";
-    if(ch){if(document.body.dataset.view==="page"){if(S.pages[cur]!==P)openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
+    if(S.code){try{if(Date.now()-inAt>300000){inAt=Date.now();if(await readInbox()){ch=true;save();await pushAll()}}await publish()}catch(e){}}
+    if(ch){if(document.body.dataset.view==="page"){const q=daily?S.daily[daily]:S.pages[cur];if(q!==P)daily?openDaily():openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
   catch(e){syncState="err"}
   syncing=false;syncLabel();if(syncAgain){syncAgain=false;queueSync(1500)}}
 function queueSync(ms=2500){if(!linked())return;clearTimeout(syncT);syncT=setTimeout(sync,ms)}
@@ -577,8 +620,8 @@ async function loginCode(raw,name){const c=normCode(raw);if(c.length!==12)return
     // Hat dieses Gerät schon ein anderes Buch, wird gewechselt statt gemischt: sonst landet der eigene Fortschritt im Buch des anderen.
     const other=!!S.code&&S.code!==c;
     if(other){if(!await ask("Zu diesem Buch wechseln?","Dieses Gerät spielt gerade im Buch mit dem Code "+showCode(S.code)+". Wechselst du, öffnet sich hier das andere Buch. Dein jetziges Buch bleibt unter seinem Code gesichert, notiere ihn dir vorher.","Buch wechseln"))return"Abgebrochen. Du bleibst in deinem Buch.";
-      clearTimeout(syncT);await pushRemote(S.code);S.pages={};S.last=1}
-    mergePages(R.pages);S.code=c;delete S.noCode;syncState="ok";if(name&&(other||!S.name))S.name=name;if(!S.name)S.name="Gast";save();await pushRemote(c);
+      clearTimeout(syncT);await pushRemote(S.code);S.pages={};S.daily={};S.friends={};S.pub=0;S.last=1;lastPub=""}
+    absorb(R);if(Object.keys(S.friends).length)S.pub=1;S.code=c;delete S.noCode;syncState="ok";if(name&&(other||!S.name))S.name=name;if(!S.name)S.name="Gast";save();await pushRemote(c);
     stopTimer();P=null;closeDlg();if(location.hash.length>2)history.replaceState(null,"",location.pathname+"#/");showBook();
     toast(other?"Buch gewechselt.":"Angemeldet. Dein Buch ist geladen.");return""}
   catch(e){return"Keine Verbindung. Bitte später noch einmal versuchen."}}
@@ -588,6 +631,79 @@ const linkFor=(c,name)=>location.origin+location.pathname+"#/code/"+showCode(c)+
 const codeLink=()=>linkFor(S.code);
 async function shareLink(url,text,say){try{if(navigator.share){await navigator.share({title:"Sudoku Wahnsinn",text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(url);say("Link kopiert.")}catch(e){say("Kopieren geht hier nicht. Markiere den Link oben und kopiere ihn von Hand.")}}
+/* ---------- Freunde und Rangliste ----------
+   Jedes Buch hat zwei Codes: den geheimen Code (öffnet das Buch) und einen daraus abgeleiteten Freundescode.
+   Unter dem Freundescode liegt nur ein Steckbrief mit Name und Ergebnissen; das Buch lässt sich damit nicht öffnen. */
+const pubMemo={};let FR={},frAt=0,inAt=0,lastPub="",frTab="day";
+try{FR=JSON.parse(localStorage.getItem(KEY+".fr")||"{}")||{}}catch(e){}
+const saveFR=()=>{try{localStorage.setItem(KEY+".fr",JSON.stringify(FR))}catch(e){}};
+async function pubOf(code){if(pubMemo[code])return pubMemo[code];
+  const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("sudoku-wahnsinn-freund:"+code)));
+  return pubMemo[code]=[...h.slice(0,8)].map(x=>A32[x%32]).join("")}
+const showPub=f=>f.slice(0,4)+"-"+f.slice(4);
+const kv={get:async k=>{const r=await fetch(API+k,{cache:"no-store"});if(!r.ok)throw new Error("net");const t=(await r.text()).trim();if(!t)return null;try{return JSON.parse(t)}catch(e){return null}},
+  put:(k,o)=>fetch(API+k,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw new Error("net")})};
+const activeFriends=()=>Object.keys(S.friends).filter(f=>S.friends[f]>0);
+function myProfile(){const pages={},d=[0,0,0],daily={};let solved=0,stars=0;
+  for(const n in S.pages){const x=S.pages[n];if(x.done&&BOOK[n-1]){solved++;stars+=x.stars||1;d[BOOK[n-1][2]]++;pages[n]=[x.stars||1,x.bt||0]}}
+  for(const k of Object.keys(S.daily).sort().slice(-21)){const x=S.daily[k];if(x.r)daily[k]=x.r}
+  return{v:1,name:S.name||"Gast",solved,stars,d,pages,daily,streak:streak()}}
+async function publish(){if(!S.pub||!S.code)return;const p=myProfile(),j=JSON.stringify(p);if(j===lastPub)return;p.u=Date.now();await kv.put("p-"+await pubOf(S.code),p);lastPub=j}
+async function ensurePub(){if(!S.code){if(S.noCode||!await autoCode())return false}if(!S.pub){S.pub=1;save()}return true}
+// Wer mich hinzufügt, trägt sich in meinen Briefkasten ein; so wird die Freundschaft ohne Zutun gegenseitig.
+async function readInbox(){const me=await pubOf(S.code),a=await kv.get("i-"+me);let n=0;
+  if(Array.isArray(a))for(const x of a)if(/^[A-Z0-9]{8}$/.test(x)&&x!==me&&S.friends[x]===undefined){S.friends[x]=Date.now();n++}
+  if(n){S.pub=1;frAt=0;toast(n===1?"Ein Freund hat dich hinzugefügt.":n+" Freunde haben dich hinzugefügt.")}return n>0}
+async function loadFriends(){await Promise.all(activeFriends().map(async f=>{try{const p=await kv.get("p-"+f);if(p&&typeof p==="object")FR[f]=p}catch(e){}}));saveFR()}
+async function addFriend(raw){const f=normCode(raw);if(f.length!==8)return{msg:"Ein Freundescode hat 8 Zeichen."};
+  try{if(!await ensurePub())return{msg:"Dafür braucht dein Buch einen Code. Tippe oben links auf den Knopf zum Sichern."};
+    const me=await pubOf(S.code);if(f===me)return{msg:"Das ist dein eigener Code."};
+    const p=await kv.get("p-"+f);if(!p||typeof p!=="object")return{msg:"Diesen Freundescode gibt es nicht. Bitte prüfe die Schreibweise."};
+    FR[f]=p;saveFR();S.friends[f]=Date.now();save();
+    try{const box=await kv.get("i-"+f),a=Array.isArray(box)?box:[];if(!a.includes(me)){a.push(me);await kv.put("i-"+f,a.slice(-200))}}catch(e){}
+    lastPub="";await publish();queueSync(300);return{ok:1,msg:(p.name||"Dein Freund")+" ist jetzt in deiner Rangliste."}}
+  catch(e){return{msg:"Keine Verbindung. Bitte später noch einmal versuchen."}}}
+function friendLine(){const out=[];for(const f of activeFriends()){const p=FR[f];if(!p)continue;
+    if(daily){const r=p.daily&&p.daily[daily];if(r)out.push((p.name||"Freund")+" "+fmt(r[0]))}
+    else{const r=p.pages&&p.pages[cur];if(r)out.push((p.name||"Freund")+" "+fmt(r[1]||0)+" "+"★".repeat(r[0]||1))}}
+  return out.length?"Deine Freunde: "+out.slice(0,5).join(" · "):""}
+async function friendsDlg(tab){if(tab)frTab=tab;
+  dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div><p id="frInfo">Lade …</p>`);$("clx").onclick=closeDlg;
+  let me="";try{if(await ensurePub())me=await pubOf(S.code)}catch(e){}
+  if(!$("frInfo"))return;
+  if(!me){$("frInfo").textContent=S.noCode?"Dein Buch ist nicht gesichert. Tippe im Buch oben links auf den Knopf zum Sichern, dann kannst du Freunde hinzufügen.":"Keine Verbindung. Freunde und Rangliste brauchen das Internet.";return}
+  drawFriends(me);frAt=Date.now();loadFriends().then(()=>{if($("frList"))drawFriends(me)});publish().catch(()=>{})}
+function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},...activeFriends().map(f=>({f,p:FR[f]||{name:"Freund"}}))];
+  const row=(rk,r,v,sub)=>`<div class="${r.me?"me":""}"><i>${rk}</i><span>${esc(r.me?(S.name||"Du")+" (du)":r.p.name||"Freund")}<small>${sub}</small></span><em>${v}</em>${r.me?"<b></b>":`<button class="x2" data-rm="${r.f}" aria-label="Entfernen">✕</button>`}</div>`;
+  let list;
+  if(frTab==="day"){const dn=rows.filter(r=>r.p.daily&&r.p.daily[k]).sort((a,b)=>a.p.daily[k][0]-b.p.daily[k][0]),op=rows.filter(r=>!(r.p.daily&&r.p.daily[k]));
+    const ser=r=>r.p.streak>1?" · Serie "+r.p.streak:"";
+    list=dn.map((r,i)=>row(i+1,r,fmt(r.p.daily[k][0]),(r.p.daily[k][1]?r.p.daily[k][1]+(r.p.daily[k][1]===1?" Hilfe":" Hilfen"):"ohne Hilfe")+ser(r))).join("")+op.map(r=>row("–",r,"offen","noch nicht gelöst"+ser(r))).join("")}
+  else{rows.sort((a,b)=>(b.p.solved||0)-(a.p.solved||0)||(b.p.stars||0)-(a.p.stars||0));
+    list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)+(r.p.solved===1?" Seite":" Seiten"),(r.p.stars||0)+" Sterne")).join("")}
+  const meDone=(S.daily[k]||{}).done;
+  dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+   <div class="tabs"><button data-t="day" class="${frTab==="day"?"on":""}">Heute</button><button data-t="book" class="${frTab==="book"?"on":""}">Buch</button></div>
+   <div class="rank" id="frList">${list}</div>
+   ${rows.length<2?"<p>Noch keine Freunde in der Liste. Gib unten einen Freundescode ein oder schick deinen eigenen weiter.</p>":""}
+   ${frTab==="day"&&!meDone?'<div class="row"><button class="cta" id="frPlay">Tagesseite spielen</button></div>':""}
+   <p class="sect">Freund hinzufügen</p>
+   <div class="addRow"><input id="fi" maxlength="9" placeholder="Freundescode" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="fa">Hinzufügen</button></div>
+   <p id="syncMsg">${note?esc(note):""}</p>
+   <p class="sect">Dein Freundescode</p><div class="code">${showPub(me)}</div>
+   <p>Diesen Code kannst du bedenkenlos weitergeben. Er zeigt nur deinen Namen und deine Ergebnisse; dein Buch öffnet er nicht. Fügt dich jemand hinzu, erscheint er auch in deiner Liste.</p>
+   <div class="row"><button class="cta" id="fs">Code teilen</button><button id="fInv">Neuen Spieler einladen</button></div>`);
+  const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
+  $("clx").onclick=closeDlg;if($("frPlay"))$("frPlay").onclick=()=>{closeDlg();go("d")};
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{frTab=b.dataset.t;drawFriends(me)});
+  const add=async()=>{const v=$("fi").value;msg("Suche …");const r=await addFriend(v);if($("frList"))r.ok?drawFriends(me,r.msg):msg(r.msg)};
+  $("fa").onclick=add;$("fi").onkeydown=e=>{if(e.key==="Enter")add()};
+  $("frList").onclick=async e=>{const f=e.target.dataset&&e.target.dataset.rm;if(!f)return;
+    if(!await ask("Aus der Liste entfernen?",esc((FR[f]||{}).name||"Dieser Freund")+" erscheint dann nicht mehr in deiner Rangliste.","Entfernen",true))return;
+    S.friends[f]=-Date.now();save();queueSync(300);drawFriends(me)};
+  $("fs").onclick=()=>shareLink(location.origin+location.pathname+"#/freund/"+showPub(me),"Füg mich bei Sudoku Wahnsinn hinzu. Mein Freundescode: "+showPub(me),msg);
+  $("fInv").onclick=inviteDlg}
+
 // Persönliche Einladung: legt für die Person ein eigenes leeres Buch mit eigenem Code an. Der Link ist ihr Schlüssel.
 function inviteDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
   dlg(`<h3>Freund einladen</h3><p>Du erstellst einen persönlichen Link. Wer ihn öffnet, hat sofort sein eigenes leeres Buch, ohne Anmeldung und ohne Code-Eintippen. Mit demselben Link spielt die Person auf jedem ihrer Geräte weiter. Öffne den Link nicht selbst, sonst wechselt dein Gerät in dieses Buch.</p>
@@ -595,9 +711,11 @@ function inviteDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
    <div class="row"><button class="cta" id="mkInv">Link erstellen</button><button id="cl">Schließen</button></div>`);
   const make=async()=>{const name=$("fn").value.trim();if(!name){msg("Bitte gib einen Namen ein.");return}msg("Erstelle Link …");const c=newCode();
     try{const r=await fetch(API+c,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:1,u:Date.now(),pages:{}})});if(!r.ok)throw 0;
+      try{if(await ensurePub()){const me=await pubOf(S.code),fc=await pubOf(c),stub={v:1,name,u:Date.now(),solved:0,stars:0,d:[0,0,0],pages:{},daily:{},streak:0};
+        await kv.put("p-"+fc,stub);await kv.put("i-"+fc,[me]);S.friends[fc]=Date.now();FR[fc]=stub;saveFR();save();queueSync(300)}}catch(e){}
       const url=linkFor(c,name);$("invOut").innerHTML=`<textarea id="invUrl" readonly>${esc(url)}</textarea><div class="row"><button class="cta" id="invSh">Link an ${esc(name)} schicken</button></div>`;
       $("invSh").onclick=()=>shareLink(url,"Dein Sudoku-Buch, "+name,msg);$("mkInv").textContent="Weiteren Link erstellen";$("fn").value="";
-      msg("Fertig. Dieser Link gehört nur "+name+": Wer ihn hat, spielt in diesem Buch.")}
+      msg("Fertig. Dieser Link gehört nur "+name+": Wer ihn hat, spielt in diesem Buch. Ihr steht automatisch gegenseitig in der Rangliste.")}
     catch(e){msg("Keine Verbindung. Bitte später noch einmal versuchen.")}};
   $("mkInv").onclick=make;$("fn").onkeydown=e=>{if(e.key==="Enter")make()};$("cl").onclick=closeDlg;$("fn").focus()}
 function acctDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
@@ -649,18 +767,22 @@ for(let i=0;i<81;i++){const r=i/9|0,c=i%9,el=document.createElement("div");
 const padBtns=[];for(let n=1;n<=9;n++){const b=document.createElement("button");b.onclick=()=>input(n);$("pad").appendChild(b);padBtns.push(b)}
 {const b=document.createElement("button");b.id="padErase";b.setAttribute("aria-label","Feld leeren");b.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>';b.onclick=()=>erase();$("pad").appendChild(b)}
 const UNITS=[];for(let k=0;k<9;k++){const a=[0,1,2,3,4,5,6,7,8];UNITS.push(a.map(c=>k*9+c),a.map(r=>r*9+k),a.map(j=>((k/3|0)*3+(j/3|0))*9+(k%3)*3+j%3))}
-let cur=0,P=null,SOL="",val=[],given=[],notes=[],wrong=new Set(),undo=[],sel=40,flow=0,lastPlace=0,bad=null,notesMode=false,timer=0,preview=false;
+let daily="",cur=0,P=null,SOL="",val=[],given=[],notes=[],wrong=new Set(),undo=[],sel=40,flow=0,lastPlace=0,bad=null,notesMode=false,timer=0,preview=false;
 const full=()=>val.every(v=>v),solved=()=>val.every((v,i)=>v===+SOL[i]),locked=()=>!!(P&&P.done&&solved());
 const unitsOf=i=>UNITS.filter(u=>u.includes(i));
 function persist(){P.v=val.map((v,i)=>given[i]?0:v).join("");if(notes.some(x=>x))P.n=notes.slice();else delete P.n;P.u=Date.now();save();queueSync()}
-function openPage(n){cur=n;P=pg(n);const[pz,sol]=BOOK[n-1];SOL=sol;const fin=P.done&&!P.v;
+function startBoard(pz,sol){SOL=sol;const fin=P.done&&!P.v;
   for(let i=0;i<81;i++){given[i]=pz[i]!=="0";val[i]=given[i]?+pz[i]:fin?+sol[i]:+(P.v||"")[i]||0;notes[i]=(P.n&&P.n[i])||0}
   wrong.clear();undo=[];flow=0;bad=null;notesMode=false;sel=val.findIndex(v=>!v);if(sel<0)sel=40;
-  S.last=n;save();applyTheme(themeOf(n));document.body.dataset.view="page";
-  $("pNo").textContent=`Seite ${n}`;$("pDiff").textContent=DIFF[BOOK[n-1][2]];$("pWorld").textContent=TH.W.name;
-  $("eLabel").textContent=S.set.check?"Fehler":"Hilfen";
-  $("prev").disabled=!unlocked(n-1)&&!preview;$("next").disabled=!unlocked(n+1)&&!preview;
+  document.body.dataset.view="page";$("eLabel").textContent=S.set.check?"Fehler":"Hilfen";
   render();startTimer();scrollTo(0,0)}
+function openPage(n){daily="";cur=n;P=pg(n);S.last=n;save();applyTheme(themeOf(n));
+  $("pNo").textContent=`Seite ${n}`;$("pDiff").textContent=DIFF[BOOK[n-1][2]];$("pWorld").textContent=TH.W.name;
+  $("prev").disabled=!unlocked(n-1)&&!preview;$("next").disabled=!unlocked(n+1)&&!preview;
+  startBoard(BOOK[n-1][0],BOOK[n-1][1])}
+function openDaily(){const k=today(),D=dayPuzzle(k);daily=k;cur=0;P=S.daily[k]||(S.daily[k]={v:"0".repeat(81),t:0,e:0});applyTheme(themeOf(D.theme));
+  $("pNo").textContent="Tagesseite";$("pDiff").textContent=DIFF[D.d];$("pWorld").textContent=dayLabel(k)+" · "+TH.W.name;
+  $("prev").disabled=$("next").disabled=true;startBoard(D.p,D.s)}
 function render(popAt){const sr=sel/9|0,sc=sel%9,sv=val[sel],cnt=Array(10).fill(0),dup=new Set();
   if(S.set.dup)for(const u of UNITS){const seen={};for(const i of u)if(val[i])(seen[val[i]]=seen[val[i]]||[]).push(i);for(const d in seen)if(seen[d].length>1)seen[d].forEach(i=>dup.add(i))}
   cells.forEach((el,i)=>{const r=i/9|0,c=i%9;cnt[val[i]]++;
@@ -712,38 +834,47 @@ function errorFx(i){fxClass(board,"shake",450);const[x,y]=center(i),fam=TH.W.fam
   else if(fam==="ink"){for(let k=0;k<9;k++)parts.push({x:x+rnd(-30,30),y:y+rnd(-30,30),vx:0,vy:0,life:0,max:rnd(50,90),size:rnd(8,34),color:TH.vars.err,blot:true})}
   else{flash(TH.W.light?"rgba(192,57,43,.4)":"rgba(255,40,70,.55)");burst(x,y,36,7,fam==="swirl"?null:TH.vars.err)}}
 function win(){if(P.done&&!P.v)return;stopTimer();const st=P.e===0?3:P.e<=2?2:1,first=!P.done;
-  P.done=true;P.stars=Math.max(P.stars||0,st);P.bt=Math.min(P.bt||1e9,P.t);delete P.v;delete P.n;P.u=Date.now();save();queueSync(300);
+  P.done=true;P.stars=Math.max(P.stars||0,st);P.bt=Math.min(P.bt||1e9,P.t);if(daily&&!P.r)P.r=[P.t,P.e];delete P.v;delete P.n;P.u=Date.now();save();queueSync(300);
   wrong.clear();undo=[];
   for(let i=0;i<81;i++)setTimeout(()=>fxClass(cells[i],"wave",900),((i/9|0)+i%9)*45);
   for(let k=0;k<14;k++)setTimeout(()=>burst(rnd(.08,.92)*VW,rnd(.08,.85)*VH,60,9),k*190);
   [0,4,7,12,16,19,24].forEach((s,k)=>tone(262*Math.pow(2,s/12),.3,.12,k*.09));
-  const all=frontier()===N&&isDone(N);
+  const all=!daily&&frontier()===N&&isDone(N);
+  if(daily)for(const k of Object.keys(S.daily).sort().slice(0,-60))delete S.daily[k];
   $("winT").textContent=all&&first?"BUCH GELÖST":"GELÖST";
   $("winStars").innerHTML=[1,2,3].map(k=>`<span class="${k<=st?"on":""}">★</span>`).join("");
-  $("winsub").textContent=`Seite ${cur} · Zeit ${fmt(P.t)} · ${S.set.check?"Fehler":"Hilfen"} ${P.e}`;
-  const nx=nextOpen();$("winNext").style.display=nx?"":"none";
+  const sk=daily?streak():0;
+  $("winsub").textContent=(daily?"Tagesseite "+dayLabel(daily):"Seite "+cur)+` · Zeit ${fmt(P.t)} · ${S.set.check?"Fehler":"Hilfen"} ${P.e}`+(daily?" · Serie "+sk+(sk===1?" Tag":" Tage"):"");
+  $("winFr").textContent=friendLine();
+  const nx=daily?0:nextOpen();$("winNext").style.display=nx?"":"none";$("winRank").style.display=daily||activeFriends().length?"":"none";
   setTimeout(()=>{$("win").classList.add("on");render()},600)}
 function nextOpen(){for(let n=cur+1;n<=N;n++)if(!isDone(n)&&unlocked(n))return n;for(let n=1;n<cur;n++)if(!isDone(n))return n;return 0}
 $("winNext").onclick=()=>{$("win").classList.remove("on");go(nextOpen())};
 $("winBook").onclick=()=>{$("win").classList.remove("on");go(0)};
+$("winRank").onclick=()=>{const t=daily?"day":"book";$("win").classList.remove("on");go(0);setTimeout(()=>friendsDlg(t),700)};
 $("back").onclick=()=>go(0);$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
 function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){S.nh=(S.nh||0)+1;save();toast("Notizen an: Ziffern werden jetzt klein als Merkhilfe eingetragen.")}}
 $("tNotes").onclick=toggleNotes;
 $("optLink").onclick=optDlg;$("gear").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
 $("tHint").onclick=()=>{if(!given[sel]&&val[sel]!==+SOL[sel]&&!locked())place(+SOL[sel],true)};
-$("restart").onclick=async()=>{const n=cur;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf Seite "+n+" werden gelöscht und die Zeit beginnt bei null. Sterne und Bestzeit bleiben erhalten.","Neu starten",true)||cur!==n)return;P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();openPage(cur)};
+$("restart").onclick=async()=>{const n=cur,dk=daily;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf "+(dk?"der Tagesseite":"Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Sterne und Bestzeit bleiben erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
+  P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();dk?openDaily():openPage(cur)};
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
   if(flow>0&&Date.now()-lastPlace>4000){flow--;lastPlace=Date.now();showFlow()}},1000)}
 function stopTimer(){clearInterval(timer);timer=0;if(P)save()}
 
 /* ---------- Navigation: Umblättern ---------- */
-function go(n){if(n&&!unlocked(n)&&!preview)return;tone(180,.18,.06,0,"triangle");
-  fxClass($("view"),"flip",520);setTimeout(()=>{const h=n?(preview?"#/vorschau/":"#/seite/")+n:"#/";
+function go(n){if(n&&n!=="d"&&!unlocked(n)&&!preview)return;tone(180,.18,.06,0,"triangle");
+  fxClass($("view"),"flip",520);setTimeout(()=>{const h=n==="d"?"#/heute":n?(preview?"#/vorschau/":"#/seite/")+n:"#/";
     if(location.hash!==h)history.pushState(null,"",h);route()},255)}
 function route(){$("win").classList.remove("on");const cm=location.hash.match(/^#\/code\/([A-Za-z0-9-]+)(?:\/(.+))?/);
   if(cm){history.replaceState(null,"",location.pathname+"#/");
     let nm="";try{nm=decodeURIComponent(cm[2]||"").slice(0,20)}catch(e){}showBook();
     if(normCode(cm[1])!==S.code)loginCode(cm[1],nm).then(r=>{if(r){toast(r);if(!S.name)askName()}});return}
+  const fm=location.hash.match(/^#\/freund\/([A-Za-z0-9-]+)/);
+  if(fm){history.replaceState(null,"",location.pathname+"#/");showBook();
+    addFriend(fm[1]).then(r=>{toast(r.msg);if(r.ok&&!$("dlg").classList.contains("on"))friendsDlg("book")});return}
+  if(location.hash==="#/heute"){preview=false;openDaily();return}
   const m=location.hash.match(/^#\/(seite|vorschau)\/(\d+)/);preview=!!m&&m[1]==="vorschau";
   const n=m?+m[2]:0;if(n>=1&&n<=N&&(preview||unlocked(n)))openPage(n);else showBook()}
 addEventListener("popstate",route);addEventListener("hashchange",route);
