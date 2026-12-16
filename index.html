@@ -512,7 +512,7 @@ async function pullAll(){const out=[];if(S.code){const R=await pullRemote(S.code
 const pushFb=()=>fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{json:JSON.stringify({v:1,pages:S.pages,name:S.name}),u:Date.now()});
 async function pushAll(){const t=[];if(S.code)t.push(pushRemote(S.code));if(user&&fb)t.push(pushFb());await Promise.all(t)}
 async function sync(){if(!linked())return;if(syncing){syncAgain=true;return}syncing=true;
-  try{let ch=false;for(const R of await pullAll()){if(mergePages(R.pages))ch=true;if(!S.name&&R.name){S.name=String(R.name).slice(0,20);ch=true}}
+  try{let ch=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(mergePages(R.pages))ch=true;if(!S.name&&R.name){S.name=String(R.name).slice(0,20);ch=true}}
     save();await pushAll();syncState="ok";
     if(ch){if(document.body.dataset.view==="page"){if(S.pages[cur]!==P)openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
   catch(e){syncState="err"}
@@ -538,10 +538,15 @@ function fbInit(){if(!FIREBASE)return Promise.resolve(null);
     return fb}catch(e){fbP=null;fb=null;return null}})())}
 function syncDlg(){FIREBASE?acctDlg():codeDlg()}
 // Meldet dieses Gerät mit einem Code an und führt beide Stände zusammen. Gibt bei Erfolg "" zurück, sonst den Grund.
-async function loginCode(raw){const c=normCode(raw);if(c.length!==12)return"Der Code hat 12 Zeichen.";
+async function loginCode(raw,name){const c=normCode(raw);if(c.length!==12)return"Der Code hat 12 Zeichen.";
   try{const R=await pullRemote(c);if(!R)return"Diesen Code gibt es nicht. Bitte prüfe die Schreibweise.";
-    mergePages(R.pages);S.code=c;delete S.noCode;syncState="ok";if(!S.name)S.name="Gast";save();await pushRemote(c);
-    if(document.body.dataset.view==="page")openPage(cur);else showBook();toast("Angemeldet. Dein Buch ist geladen.");return""}
+    // Hat dieses Gerät schon ein anderes Buch, wird gewechselt statt gemischt: sonst landet der eigene Fortschritt im Buch des anderen.
+    const other=!!S.code&&S.code!==c;
+    if(other){if(!await ask("Zu diesem Buch wechseln?","Dieses Gerät spielt gerade im Buch mit dem Code "+showCode(S.code)+". Wechselst du, öffnet sich hier das andere Buch. Dein jetziges Buch bleibt unter seinem Code gesichert, notiere ihn dir vorher.","Buch wechseln"))return"Abgebrochen. Du bleibst in deinem Buch.";
+      clearTimeout(syncT);await pushRemote(S.code);S.pages={};S.last=1}
+    mergePages(R.pages);S.code=c;delete S.noCode;syncState="ok";if(name&&(other||!S.name))S.name=name;if(!S.name)S.name="Gast";save();await pushRemote(c);
+    stopTimer();P=null;closeDlg();if(location.hash.length>2)history.replaceState(null,"",location.pathname+"#/");showBook();
+    toast(other?"Buch gewechselt.":"Angemeldet. Dein Buch ist geladen.");return""}
   catch(e){return"Keine Verbindung. Bitte später noch einmal versuchen."}}
 // Jeder bekommt ohne Zutun einen Code, damit der Fortschritt von Anfang an gesichert ist.
 async function autoCode(){if(S.code||S.noCode||!canSave)return false;const c=newCode();try{await pushRemote(c);S.code=c;syncState="ok";save();syncLabel();return true}catch(e){return false}}
@@ -551,7 +556,7 @@ async function shareLink(url,text,say){try{if(navigator.share){await navigator.s
   try{await navigator.clipboard.writeText(url);say("Link kopiert.")}catch(e){say("Kopieren geht hier nicht. Markiere den Link oben und kopiere ihn von Hand.")}}
 // Persönliche Einladung: legt für die Person ein eigenes leeres Buch mit eigenem Code an. Der Link ist ihr Schlüssel.
 function inviteDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
-  dlg(`<h3>Freund einladen</h3><p>Du erstellst einen persönlichen Link. Wer ihn öffnet, hat sofort sein eigenes Buch, ohne Anmeldung und ohne Code-Eintippen. Mit demselben Link spielt die Person auf jedem ihrer Geräte weiter.</p>
+  dlg(`<h3>Freund einladen</h3><p>Du erstellst einen persönlichen Link. Wer ihn öffnet, hat sofort sein eigenes leeres Buch, ohne Anmeldung und ohne Code-Eintippen. Mit demselben Link spielt die Person auf jedem ihrer Geräte weiter. Öffne den Link nicht selbst, sonst wechselt dein Gerät in dieses Buch.</p>
    <input id="fn" maxlength="20" placeholder="Name der Person"><div id="invOut"></div><p id="syncMsg"></p>
    <div class="row"><button class="cta" id="mkInv">Link erstellen</button><button id="cl">Schließen</button></div>`);
   const make=async()=>{const name=$("fn").value.trim();if(!name){msg("Bitte gib einen Namen ein.");return}msg("Erstelle Link …");const c=newCode();
@@ -585,8 +590,10 @@ function acctDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
 function codeDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
   if(S.code){dlg(`<h3>Dein Code</h3><p>Das ist dein Schlüssel zum Buch. Dein Fortschritt wird damit laufend online gesichert. Auf einem anderen Gerät öffnest du einfach deinen Link, oder du tippst dort den Code ein. Heb den Code gut auf und gib ihn nicht weiter: Wer ihn kennt, kann deinen Spielstand ändern.</p>
     <div class="code">${showCode(S.code)}</div><p id="syncMsg"></p>
-    <div class="row"><button class="cta" id="sh">Link fürs andere Gerät</button><button id="cp">Code kopieren</button></div>
+    <div class="row"><button class="cta" id="sh">Link für meine eigenen Geräte</button><button id="cp">Code kopieren</button></div>
+    <p>Nicht an Freunde schicken: Mit diesem Link landen sie in deinem Buch. Für Freunde gibt es eigene Links.</p><div class="row"><button id="toInv">Freund einladen</button></div>
     <div class="row"><button id="sy">Jetzt abgleichen</button><button id="lo">Abmelden</button><button id="cl">Fertig</button></div>`);
+    $("toInv").onclick=inviteDlg;
     $("sh").onclick=()=>shareLink(linkFor(S.code,S.name),"Mein Sudoku-Buch",t=>msg(t+" Schick ihn dir selbst und öffne ihn auf dem anderen Gerät."));
     $("cp").onclick=()=>{try{navigator.clipboard.writeText(showCode(S.code));$("cp").textContent="Kopiert"}catch(e){msg("Kopieren geht hier nicht, bitte abschreiben.")}};
     $("sy").onclick=async()=>{msg("Gleiche ab …");await sync();msg(syncState==="ok"?"Alles auf dem neuesten Stand.":"Keine Verbindung. Dein Stand bleibt auf diesem Gerät und wird später abgeglichen.")};
@@ -597,7 +604,7 @@ function codeDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
    <p>Du hast schon einen Code?</p><input id="ci" maxlength="16" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
    <p id="syncMsg"></p><div class="row"><button id="li">Mit Code anmelden</button><button id="cl">Schließen</button></div>`);
   $("mk").onclick=async()=>{const c=newCode();msg("Erstelle Code …");try{await pushRemote(c);S.code=c;delete S.noCode;syncState="ok";if(!S.name)S.name="Gast";save();syncLabel();codeDlg()}catch(e){msg("Keine Verbindung. Bitte später noch einmal versuchen.")}};
-  const login=async()=>{msg("Melde an …");const r=await loginCode($("ci").value);if(r)msg(r);else closeDlg()};
+  const login=async()=>{msg("Melde an …");const r=await loginCode($("ci").value);if(r)msg(r)};
   $("li").onclick=login;$("ci").onkeydown=e=>{if(e.key==="Enter")login()};$("cl").onclick=()=>{closeDlg();if(!S.name)askName()}}
 
 /* ---------- Seite spielen ---------- */
@@ -700,8 +707,8 @@ function go(n){if(n&&!unlocked(n)&&!preview)return;tone(180,.18,.06,0,"triangle"
     if(location.hash!==h)history.pushState(null,"",h);route()},255)}
 function route(){$("win").classList.remove("on");const cm=location.hash.match(/^#\/code\/([A-Za-z0-9-]+)(?:\/(.+))?/);
   if(cm){history.replaceState(null,"",location.pathname+"#/");
-    if(cm[2]&&!S.name){try{S.name=decodeURIComponent(cm[2]).slice(0,20)}catch(e){}save()}showBook();
-    if(normCode(cm[1])!==S.code)loginCode(cm[1]).then(r=>{if(r){toast(r);if(!S.name)askName()}});return}
+    let nm="";try{nm=decodeURIComponent(cm[2]||"").slice(0,20)}catch(e){}showBook();
+    if(normCode(cm[1])!==S.code)loginCode(cm[1],nm).then(r=>{if(r){toast(r);if(!S.name)askName()}});return}
   const m=location.hash.match(/^#\/(seite|vorschau)\/(\d+)/);preview=!!m&&m[1]==="vorschau";
   const n=m?+m[2]:0;if(n>=1&&n<=N&&(preview||unlocked(n)))openPage(n);else showBook()}
 addEventListener("popstate",route);addEventListener("hashchange",route);
