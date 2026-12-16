@@ -262,6 +262,10 @@ body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accen
 .opt{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:16px;font-weight:600;cursor:pointer;padding:14px 16px}
 .opt+.opt,.card>*+*{border-top:1px solid var(--line)}
 @media(hover:hover){.opt:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}}
+.opt.nav{width:100%;border:0;border-radius:0;background:none;text-align:left;font-family:inherit;color:inherit}
+.opt.nav i{font-style:normal;font-size:24px;line-height:1;color:var(--dim);flex:none}
+.opt.nav.dangerT span{color:var(--err)}.opt.nav.dangerT small{color:var(--dim)}
+.ohead #bk{margin-right:10px;font-size:24px}.ohead #bk+h3{flex:1}
 .opt small{display:block;font-size:13px;font-weight:400;color:var(--dim);line-height:1.4;margin-top:3px}
 #dlgBox .opt input[type=checkbox]{appearance:none;-webkit-appearance:none;width:50px;height:28px;padding:0;flex:none;border-radius:99px;background:var(--line);border:1px solid var(--line2);position:relative;cursor:pointer;transition:background .2s}
 #dlgBox .opt input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:translate .2s cubic-bezier(.3,1.6,.5,1),background .2s}
@@ -667,39 +671,44 @@ function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede ein
   <input id="nm" maxlength="20" placeholder="Dein Name" value="${esc(S.name)}"><div class="row"><button class="cta" id="nmOk">Los geht's</button><button id="nmCode">${FIREBASE?"Ich habe schon gespielt: anmelden":"Ich habe schon einen Code"}</button></div>`);
   const ok=async()=>{S.name=$("nm").value.trim()||"Gast";save();closeDlg();showBook();maybeIntro();if(!FIREBASE)await autoCode();await pendingFriend();lastPub="";queueSync(300)};
   $("nmOk").onclick=ok;$("nm").onkeydown=e=>{if(e.key==="Enter")ok()};$("nmCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;FIREBASE?acctDlg():codeDlg(true)};$("nm").focus()}
+const navRow=(id,t,d,cls)=>`<button class="opt nav${cls?" "+cls:""}" id="${id}"><span>${t}${d?`<small>${d}</small>`:""}</span><i>›</i></button>`;
 function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</small></span><input type="checkbox" data-k="${k}" ${(k==="snd"?S.snd:S.set[k])?"checked":""}></label>`;
-  const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
+  const onPage=document.body.dataset.view==="page"&&!document.body.classList.contains("viewing");
   dlg(`<div class="ohead"><h3>Optionen</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
    <p class="sect">Spiel</p><div class="card">`
-   +o("check","Fehler sofort anzeigen","Aus: wie im Rätselheft, du findest Fehler selbst. An: falsche Ziffern werden sofort abgewiesen und gezählt.")
-   +o("dup","Doppelte Ziffern markieren","Färbt Ziffern rot, die in einer Reihe, Spalte oder einem Block doppelt stehen.")
-   +`</div><p class="sect">Bild und Ton</p><div class="card">`
+   +o("check","Fehler sofort anzeigen","Falsche Ziffern werden abgewiesen und gezählt.")
+   +o("dup","Doppelte Ziffern markieren","Rot, was in Reihe, Spalte oder Block doppelt steht.")
    +o("calm","Ruhige Effekte","Weniger Bewegung, kein Blitzen und Wackeln.")
    +o("snd","Ton","Jede Welt klingt anders.")
    +`</div><p class="sect">Dein Buch</p><div class="card">
-     <label class="opt"><span>Name</span><input type="text" id="nm" maxlength="20" value="${esc(S.name)}"></label>
-     ${document.body.dataset.view==="page"&&!document.body.classList.contains("viewing")?'<div class="opt"><span>Diese Seite neu starten<small>Ziffern, Notizen und Zeit dieser Seite zurücksetzen.</small></span><button id="oRestart">Neu starten</button></div>':""}
-     <div class="opt"><span>Einführung<small>Die kurze Erklärung vom Anfang noch einmal lesen.</small></span><button id="oIntro">Ansehen</button></div>
-     <div class="opt"><span>Sichern und Geräte<small>${linked()?"Dein Fortschritt wird online gesichert.":"Noch nicht gesichert."}</small></span><button id="oSync">${linked()?"Code anzeigen":"Einrichten"}</button></div>
-     ${S.code&&!FIREBASE?'<div class="opt"><span>Anderes Buch öffnen<small>Mit dem Code eines anderen Buchs anmelden.</small></span><button id="oCode">Code eingeben</button></div><div class="opt"><span>Abmelden<small>Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert.</small></span><button id="oOut">Abmelden</button></div>':""}
-     <div class="opt"><span>Fortschritt löschen<small>Alle Seiten und Zeiten.</small></span><button id="rs" class="danger">Löschen</button></div>
-   </div><p class="sect">So funktioniert's</p><div class="card help">`
-   +h("Notizen","Merkzettel im Feld. Ist „Notizen“ an, schreibst du Ziffern klein als Möglichkeiten hinein, statt sie fest einzutragen. Wie mit Bleistift im Rätselheft.")
-   +h("Radieren","Leert das markierte Feld. Dieselbe Ziffer noch einmal tippen löscht sie auch.")
-   +h("Zurück","Nimmt den letzten Schritt zurück, beliebig oft.")
-   +h("Prüfen","Markiert alle falschen Felder. Zählt nur als Hilfe, wenn es Fehler findet. Ist alles richtig, kostet es nichts.")
-   +h("Tipp","Trägt im markierten Feld die richtige Ziffer ein. Zählt als Hilfe.")
-   +h("Hilfen","Werden je Seite gezählt. Du siehst sie zusammen mit der Zeit, wenn du eine gelöste Seite öffnest, und in der Statistik.")
-   +`</div><div class="row"><button class="cta" id="cl">Fertig</button></div>`);
-  const done=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh();queueSync(300)};
-  $("cl").onclick=done;$("clx").onclick=done;$("oIntro").onclick=()=>{done();introDlg()};if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
-  if($("oCode"))$("oCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();codeDlg(true)};
+     <label class="opt"><span>Name</span><input type="text" id="nm" maxlength="20" value="${esc(S.name)}"></label>`
+   +navRow("oSync","Geräte",linked()?(S.code?"Gesichert · Code "+S.code.slice(0,4)+"…":"Gesichert"):"Noch nicht gesichert")
+   +(S.code&&!FIREBASE?navRow("oCode","Anderes Buch öffnen","Mit einem anderen Code anmelden")+navRow("oOut","Abmelden","Der Spielstand bleibt auf diesem Gerät"):"")
+   +`</div><p class="sect">Hilfe</p><div class="card">`
+   +navRow("oHelp","So funktioniert's","Notizen, Prüfen, Tipp und Hilfen erklärt")
+   +navRow("oIntro","Einführung","Die kurze Erklärung vom Anfang")
+   +`</div><p class="sect">Zurücksetzen</p><div class="card">`
+   +(onPage?navRow("oRestart","Diese Seite neu starten","Ziffern, Notizen und Zeit dieser Seite"):"")
+   +navRow("rs","Fortschritt löschen","Alle Seiten und Zeiten","dangerT")+`</div>`);
+  const keep=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save()},done=()=>{keep();closeDlg();refresh();queueSync(300)};
+  $("clx").onclick=done;$("oIntro").onclick=()=>{done();introDlg()};$("oHelp").onclick=()=>{keep();helpDlg()};
+  if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{keep();syncDlg()};
+  if($("oCode"))$("oCode").onclick=()=>{keep();codeDlg(true)};
   if($("oOut"))$("oOut").onclick=async()=>{const q=ask("Abmelden?","Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert. Mit diesem Code kommst du später wieder in dein Buch. Kopiere oder notiere ihn vorher:","Abmelden",true,`<div class="code">${showCode(S.code)}</div><button id="cfCp">Code kopieren</button>`);
     $("cfCp").onclick=()=>{try{navigator.clipboard.writeText(showCode(S.code)).then(()=>{$("cfCp").textContent="Kopiert ✓"},()=>{$("cfCp").textContent="Kopieren geht hier nicht, bitte abschreiben"})}catch(e){$("cfCp").textContent="Kopieren geht hier nicht, bitte abschreiben"}};
     if(!await q)return;
     clearTimeout(syncT);try{await pushRemote(S.code)}catch(e){}S.was=S.code;S.code="";S.noCode=1;save();syncLabel();closeDlg();refresh();toast("Abgemeldet. Der Spielstand bleibt auf diesem Gerät.")};
   $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
     S.pages={};S.daily={};S.rz=Date.now();save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
+function helpDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
+  dlg(`<div class="ohead"><button class="x" id="bk" aria-label="Zurück">‹</button><h3>Hilfe</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div><div class="card help">`
+   +h("Notizen","Merkzettel im Feld. Ist „Notizen“ an, schreibst du Ziffern klein als Möglichkeiten hinein, statt sie fest einzutragen. Wie mit Bleistift im Rätselheft.")
+   +h("Radieren","Leert das markierte Feld. Dieselbe Ziffer noch einmal tippen löscht sie auch.")
+   +h("Zurück","Nimmt den letzten Schritt zurück, beliebig oft.")
+   +h("Prüfen","Markiert alle falschen Felder. Zählt nur als Hilfe, wenn es Fehler findet. Ist alles richtig, kostet es nichts.")
+   +h("Tipp","Trägt im markierten Feld die richtige Ziffer ein. Zählt als Hilfe.")
+   +h("Hilfen","Werden je Seite gezählt. Du siehst sie zusammen mit der Zeit, wenn du eine gelöste Seite öffnest, und in der Statistik.")+`</div>`);
+  $("bk").onclick=optDlg;$("clx").onclick=()=>{closeDlg();refresh()}}
 
 /* ---------- Anmeldung per Code: derselbe Spielstand auf allen Geräten ---------- */
 const API="https://textdb.dev/api/data/sudoku-wahnsinn-",A32="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -847,26 +856,28 @@ function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},..
     list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)>=N?"fertig":r.p.at?"Seite "+r.p.at:(r.p.solved||0)+" gelöst","")).join("")}
   const meDone=(S.daily[k]||{}).done;
   dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
-   <p class="sect">Rangliste</p>
    <div class="tabs"><button data-t="day" class="${frTab==="day"?"on":""}">Tagesseite</button><button data-t="book" class="${frTab==="book"?"on":""}">Gesamt</button></div>
    <p class="tabNote">${frTab==="day"?"Wer hat die Tagesseite von heute am schnellsten gelöst? Beginnt jeden Tag neu.":"Wer ist im Buch am weitesten? Rechts steht die Seite, an der jemand gerade ist."}</p>
    <div class="rank" id="frList">${list}</div>
-   ${rows.length<2?"<p>Noch keine Freunde in der Liste. Gib unten einen Freundescode ein oder schick deinen eigenen weiter.</p>":""}
-   ${frTab==="day"&&!meDone?'<div class="row"><button class="cta" id="frPlay">Tagesseite spielen</button></div>':""}
-   <p class="sect">Freund hinzufügen</p>
-   <div class="addRow"><input id="fi" maxlength="9" placeholder="Freundescode" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="fa">Hinzufügen</button></div>
-   <p id="syncMsg">${note?esc(note):""}</p>
-   <p class="sect">Dein Freundescode</p><div class="code">${showPub(me)}</div>
-   <p>Diesen Code kannst du bedenkenlos weitergeben. Er zeigt nur deinen Namen und deine Ergebnisse; dein Buch öffnet er nicht. Fügt dich jemand hinzu, erscheint er auch in deiner Liste.</p>
-   <div class="row"><button class="cta" id="fs">Code teilen</button><button id="fInv">Neuen Spieler einladen</button></div>`);
-  const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
-  $("clx").onclick=closeDlg;if($("frPlay"))$("frPlay").onclick=()=>{closeDlg();go("d")};
+   ${rows.length<2?"<p>Noch keine Freunde in der Liste.</p>":""}<p id="syncMsg">${note?esc(note):""}</p>
+   <div class="row">${frTab==="day"&&!meDone?'<button id="frPlay">Tagesseite spielen</button>':""}<button class="cta" id="fAdd">+ Freund hinzufügen</button></div>`);
+  $("clx").onclick=closeDlg;if($("frPlay"))$("frPlay").onclick=()=>{closeDlg();go("d")};$("fAdd").onclick=()=>addDlg(me);
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{frTab=b.dataset.t;drawFriends(me)});
-  const add=async()=>{const v=$("fi").value;msg("Suche …");const r=await addFriend(v);if($("frList"))r.ok?drawFriends(me,r.msg):msg(r.msg)};
-  $("fa").onclick=add;$("fi").onkeydown=e=>{if(e.key==="Enter")add()};
   $("frList").onclick=async e=>{const f=e.target.dataset&&e.target.dataset.rm;if(!f)return;
     if(!await ask("Aus der Liste entfernen?",esc((FR[f]||{}).name||"Dieser Freund")+" erscheint dann nicht mehr in deiner Rangliste, und du nicht mehr in der anderen. Das gilt für euch beide.","Entfernen",true))return;
-    const t=Date.now();S.friends[f]=-t;save();drawFriends(me);try{await tellFriend(f,"-",t)}catch(e){}queueSync(300)};
+    const t=Date.now();S.friends[f]=-t;save();drawFriends(me);try{await tellFriend(f,"-",t)}catch(e){}queueSync(300)}}
+function addDlg(me){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
+  dlg(`<div class="ohead"><button class="x" id="bk" aria-label="Zurück">‹</button><h3>Hinzufügen</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+   <p class="sect">Code von einem Freund</p>
+   <div class="addRow"><input id="fi" maxlength="9" placeholder="Freundescode" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="fa">Hinzufügen</button></div>
+   <p id="syncMsg"></p>
+   <p class="sect">Dein Freundescode</p><div class="code">${showPub(me)}</div>
+   <p>Zum Weitergeben. Er zeigt nur deinen Namen und deine Ergebnisse, dein Buch öffnet er nicht.</p>
+   <div class="row"><button class="cta" id="fs">Code teilen</button></div>
+   <p class="sect">Noch kein Spieler?</p><div class="card">`+navRow("fInv","Neuen Spieler einladen","Persönlicher Link mit eigenem leerem Buch")+`</div>`);
+  $("bk").onclick=()=>drawFriends(me);$("clx").onclick=closeDlg;
+  const add=async()=>{const v=$("fi").value;msg("Suche …");const r=await addFriend(v);if($("fi"))r.ok?drawFriends(me,r.msg):msg(r.msg)};
+  $("fa").onclick=add;$("fi").onkeydown=e=>{if(e.key==="Enter")add()};
   $("fs").onclick=()=>shareLink(location.origin+location.pathname+"#/freund/"+showPub(me),"Füg mich bei Sudoku Wahnsinn hinzu. Mein Freundescode: "+showPub(me),msg);
   $("fInv").onclick=inviteDlg}
 
@@ -912,11 +923,10 @@ function codeDlg(force){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t}
     <p>Das ist dein Schlüssel zum Buch. Gib ihn nicht weiter: Wer ihn kennt, kann deinen Spielstand ändern.</p>
     <div class="code">${showCode(S.code)}</div>
     <div class="row"><button class="cta" id="sh">Link für meine eigenen Geräte</button><button id="cp">Code kopieren</button></div>
-    <p id="syncMsg"></p><p class="saved" id="syncAt">${when()}</p>
-    <div class="row"><button id="cl">Fertig</button></div>`);
+    <p id="syncMsg"></p><p class="saved" id="syncAt">${when()}</p>`);
     $("sh").onclick=()=>{msg(own);shareLink(linkFor(S.code,S.name),"Mein Sudoku-Buch",t=>msg(t+" "+own))};
     $("cp").onclick=()=>{try{navigator.clipboard.writeText(showCode(S.code));$("cp").textContent="Kopiert"}catch(e){msg("Kopieren geht hier nicht, bitte abschreiben.")}};
-    $("cl").onclick=$("clx").onclick=()=>{closeDlg();refresh()};
+    $("clx").onclick=()=>{closeDlg();refresh()};
     sync().then(()=>{const a=$("syncAt");if(a)a.textContent=when()});return}
   dlg(`<h3>${S.code?"Mit anderem Code anmelden":"Sichern und überall spielen"}</h3><p>${S.code?"Du hast schon woanders gespielt? Gib den Code von dort ein, dann geht es hier in deinem Buch weiter. Du findest ihn auf dem anderen Gerät oben im Buch unter „Geräte“ (am Rechner „Code“).":"Mit einem Code wird dein Fortschritt online gesichert und du spielst auf Handy, Tablet und Rechner am selben Buch weiter."}</p>
    ${S.code?"":'<div class="row"><button class="cta" id="mk">Neuen Code erstellen</button></div><p>Du hast schon einen Code?</p>'}<input id="ci" maxlength="16" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
