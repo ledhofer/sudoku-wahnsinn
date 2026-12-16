@@ -385,7 +385,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
       <button data-f="" class="on">Alle</button><button data-f="open">Offen</button><button data-f="0">Leicht</button><button data-f="1">Mittel</button><button data-f="2">Schwer</button>
     </div>
     <div id="grid"></div>
-    <p class="legend">Jede Seite ist eine eigene Welt mit eigenen Farben und Effekten. Punkte zeigen die Stufe: ein Punkt Leicht, zwei Mittel, drei Schwer. Es sind immer die nächsten drei ungelösten Seiten offen, damit dich eine harte Seite nicht aufhält. Wie im Rätselheft sagt dir niemand, ob eine Ziffer stimmt. „Prüfen“ und „Tipp“ helfen, kosten aber Sterne: drei Sterne ohne Hilfe, zwei bei höchstens zwei Hilfen.</p>
+    <p class="legend">Jede Seite ist eine eigene Welt mit eigenen Farben und Effekten. Punkte zeigen die Stufe: ein Punkt Leicht, zwei Mittel, drei Schwer. Es sind immer die nächsten drei ungelösten Seiten offen, damit dich eine harte Seite nicht aufhält. Wie im Rätselheft sagt dir niemand, ob eine Ziffer stimmt. „Tipp“ kostet Sterne, „Prüfen“ nur, wenn es Fehler findet: drei Sterne ohne Hilfe, zwei bei höchstens zwei Hilfen.</p>
   </section>
 
   <section id="page">
@@ -406,7 +406,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
         <div id="doneBox"></div>
         <div class="tools">
           <button id="tNotes" title="Kleine Merkziffern eintragen (Taste N)">Notizen</button><button id="tErase" title="Feld leeren (Entf)">Radieren</button><button id="tUndo" title="Letzten Schritt zurücknehmen (Strg+Z)">Zurück</button>
-          <button id="tCheck" title="Falsche Felder markieren, zählt als Hilfe">Prüfen</button><button id="tHint" title="Markiertes Feld auflösen, zählt als Hilfe">Tipp</button><button id="tOpt">Optionen</button>
+          <button id="tCheck" title="Falsche Felder markieren. Zählt nur als Hilfe, wenn es Fehler findet">Prüfen</button><button id="tHint" title="Markiertes Feld auflösen, zählt als Hilfe">Tipp</button><button id="tOpt">Optionen</button>
         </div>
         <div class="pad" id="pad"></div>
         <div id="links"><button class="link" id="restart">Seite neu starten</button><button class="link" id="optLink">Optionen</button></div>
@@ -548,7 +548,7 @@ function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
    <p>Rätselheft zuhause vergessen? Oder einfach Lust, dich mit deinen Freunden zu messen? Das ist dein Sudoku-Buch für unterwegs. 300 Seiten, und keine sieht aus wie die andere.</p>
    <div class="card help">`
    +h("Das Buch","Immer die nächsten drei Seiten sind offen. Leicht, Mittel und Schwer kommen bunt gemischt. Gelöste Seiten kannst du dir weiter ansehen.")
-   +h("Wie im Heft","Fehler findest du selbst. „Prüfen“ und „Tipp“ helfen, kosten aber Sterne.")
+   +h("Wie im Heft","Fehler findest du selbst. „Tipp“ kostet Sterne, „Prüfen“ nur, wenn es Fehler findet.")
    +h("Tagesseite","Jeden Tag ein Sudoku, für alle dasselbe. Der erste Versuch zählt.")
    +h("Freunde","Codes tauschen und unter „Freunde“ in der Rangliste sehen, wer schneller war.")
    +h("Speichern","Geht von selbst. Mit deinem Code spielst du auf jedem Gerät weiter.")
@@ -578,7 +578,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
    +h("Notizen","Merkzettel im Feld. Ist „Notizen“ an, schreibst du Ziffern klein als Möglichkeiten hinein, statt sie fest einzutragen. Wie mit Bleistift im Rätselheft.")
    +h("Radieren","Leert das markierte Feld. Dieselbe Ziffer noch einmal tippen löscht sie auch.")
    +h("Zurück","Nimmt den letzten Schritt zurück, beliebig oft.")
-   +h("Prüfen","Markiert alle falschen Felder. Zählt als Hilfe.")
+   +h("Prüfen","Markiert alle falschen Felder. Zählt nur als Hilfe, wenn es Fehler findet. Ist alles richtig, kostet es nichts.")
    +h("Tipp","Trägt im markierten Feld die richtige Ziffer ein. Zählt als Hilfe.")
    +h("Sterne","Drei ohne Hilfe, zwei bei höchstens zwei Hilfen, sonst einer.")
    +`</div><div class="row"><button class="cta" id="cl">Fertig</button></div>`);
@@ -878,9 +878,9 @@ function erase(){if(given[sel]||locked()||(!val[sel]&&!notes[sel]))return;snap()
 function undoStep(){const u=undo.pop();if(!u||locked())return;val[u.i]=u.v;notes=u.n;wrong.delete(u.i);sel=u.i;tone(240,.06,.05);persist();render()}
 function check(){if(locked())return;const w=[];for(let i=0;i<81;i++)if(!given[i]&&val[i]&&val[i]!==+SOL[i])w.push(i);
   if(!val.some((v,i)=>v&&!given[i])){toast("Noch nichts eingetragen.");return}
-  P.e++;wrong=new Set(w);persist();render();
+  if(w.some(i=>!wrong.has(i)))P.e++;wrong=new Set(w);persist();render();
   if(w.length){errorFx(w[0]);toast(w.length===1?"1 Feld stimmt nicht.":w.length+" Felder stimmen nicht.")}
-  else{flash(TH.vars.accent.replace(/,[\d.]+\)$/,",.3)"));tone(note(5),.2);toast("Bisher ist alles richtig.")}}
+  else{flash(TH.vars.accent.replace(/,[\d.]+\)$/,",.3)"));tone(note(5),.2);toast("Bisher ist alles richtig. Das zählt nicht als Hilfe.")}}
 function lineFx(idx){addFlow(2);showFlow();flash(TH.vars.accent.replace(/,[\d.]+\)$/,",.3)"));
   [0,2,4,7].forEach((s,k)=>tone(note(3)*Math.pow(2,s/12),.18,.1,k*.06));
   idx.forEach((i,k)=>setTimeout(()=>{fxClass(cells[i],"wave",900);burst(...center(i),12,4)},k*45))}
