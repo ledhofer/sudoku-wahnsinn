@@ -18,9 +18,13 @@ body{--size:min(74vh,620px,94vw);--heat:0;--prog:0;
   -webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:10px;transition:background .15s,border-color .15s,scale .1s}
-button:hover{background:var(--sel);border-color:var(--accent)}
+@media(hover:hover){button:hover{background:var(--sel);border-color:var(--accent)}}
 button:active{scale:.95}
 button,.cell{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+input,textarea,.code{-webkit-user-select:text;user-select:text}
+#links{display:flex;justify-content:center;gap:18px}#optLink{display:none}
 button:disabled{opacity:.3;cursor:not-allowed}
 button:focus-visible,.cell:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -40,7 +44,7 @@ h1{font-size:26px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
 h1 b{color:var(--accent2)}
 .cta{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:800;letter-spacing:.04em;padding:14px 26px;border-radius:14px;font-size:18px;
   box-shadow:0 0 30px color-mix(in srgb,var(--accent) 45%,transparent)}
-.cta:hover{background:var(--accent2);border-color:var(--accent2)}
+@media(hover:hover){.cta:hover{background:var(--accent2);border-color:var(--accent2)}}
 .cta small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
 .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s;box-shadow:0 0 12px var(--accent2)}
@@ -64,12 +68,13 @@ h1 b{color:var(--accent2)}
 .tile{aspect-ratio:1;border-radius:13px;border:1px solid color-mix(in srgb,var(--a) 50%,transparent);
   background:linear-gradient(140deg,var(--tb) 35%,color-mix(in srgb,var(--a) 45%,var(--tb)));color:var(--tf);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
-.tile:hover{background:linear-gradient(140deg,var(--tb) 10%,color-mix(in srgb,var(--a) 70%,var(--tb)));border-color:var(--a);translate:0 -2px}
+@media(hover:hover){.tile:hover{background:linear-gradient(140deg,var(--tb) 10%,color-mix(in srgb,var(--a) 70%,var(--tb)));border-color:var(--a);translate:0 -2px}}
 .tile b{font-size:21px;line-height:1}
 .dots{display:flex;gap:3px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--a2)}
 .tile .st{font-size:11px;letter-spacing:1px;color:var(--a2);line-height:1}
 .tile[data-s=lock]{opacity:.42;filter:saturate(.6);cursor:not-allowed}
 .tile[data-s=lock]:hover{translate:none}
+@media(hover:none){.tile:hover{background:linear-gradient(140deg,var(--tb) 35%,color-mix(in srgb,var(--a) 45%,var(--tb)))}}
 .tile[data-s=done]{box-shadow:inset 0 0 0 2px var(--a)}
 .tile.cur{outline:2px solid var(--fg);outline-offset:3px;animation:cur 1.4s ease-in-out infinite}
 @keyframes cur{50%{outline-offset:6px;box-shadow:0 0 26px var(--a)}}
@@ -207,7 +212,7 @@ body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accen
 .card{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 5%,transparent);overflow:hidden}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:16px;font-weight:600;cursor:pointer;padding:14px 16px}
 .opt+.opt,.card>*+*{border-top:1px solid var(--line)}
-.opt:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+@media(hover:hover){.opt:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}}
 .opt small{display:block;font-size:13px;font-weight:400;color:var(--dim);line-height:1.4;margin-top:3px}
 #dlgBox .opt input[type=checkbox]{appearance:none;-webkit-appearance:none;width:50px;height:28px;padding:0;flex:none;border-radius:99px;background:var(--line);border:1px solid var(--line2);position:relative;cursor:pointer;transition:background .2s}
 #dlgBox .opt input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:translate .2s cubic-bezier(.3,1.6,.5,1),background .2s}
@@ -239,16 +244,59 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
 #dlgBox h3{font-size:22px}
 #dlgBox p{font-size:15px;line-height:1.5;color:var(--dim)}
 #dlgBox input,#dlgBox textarea{background:transparent;border:1px solid var(--line2);border-radius:10px;padding:12px;width:100%;font-size:16px}
-#dlgBox textarea{height:84px;font-size:11px;font-family:Consolas,monospace;resize:none;word-break:break-all}
+#dlgBox textarea{height:84px;font-size:16px;font-family:Consolas,monospace;resize:none;word-break:break-all}
 .danger{border-color:var(--err);color:var(--err)}
 
-@media (max-width:900px){
-  body{--size:min(94vw,56vh)}
-  main{flex-direction:column;justify-content:flex-start;gap:14px}
-  aside{width:min(94vw,620px);padding:12px;gap:10px}
-  .pad{grid-template-columns:repeat(9,1fr);gap:5px}.pad button{font-size:21px;padding:9px 0 5px}
-  .stats strong{font-size:18px}.phead #back span{display:none}
+/* ---------- Handy hochkant: alles auf einem Bildschirm, nichts scrollt ---------- */
+@media (max-width:900px) and (orientation:portrait){
+  body{--size:min(96vw,calc(100vh - 262px))}
+  @supports (height:100dvh){body{--size:min(96vw,calc(100dvh - 262px))}#page{height:100dvh!important}}
+  body[data-view=page]{overflow:hidden}
+  #page{height:100vh;min-height:0}
+  .phead{padding:calc(6px + env(safe-area-inset-top)) 10px 4px;gap:6px}
+  .phead button{padding:0 12px;min-width:42px;height:40px}
+  .phead #back span{display:none}
+  .ptitle strong{font-size:17px}#pWorld{display:none}
+  main{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:8px;padding:2px 0 calc(6px + env(safe-area-inset-bottom));overflow-y:auto;min-height:0}
+  .board{backdrop-filter:none;flex:none}
+  aside{width:min(96vw,640px);padding:0;gap:7px;background:none;border:0;backdrop-filter:none;flex:none}
+  .stats{gap:6px}
+  .stats div{padding:3px 4px;display:flex;align-items:baseline;justify-content:center;gap:6px;border-radius:8px;background:var(--panel)}
+  .stats small{font-size:10px}.stats strong{font-size:16px}
+  aside .meter{height:5px}
+  .tools{grid-template-columns:repeat(5,1fr);gap:5px}
+  .tools button{padding:0;height:42px;font-size:13px;background:var(--panel)}
+  #tOpt{display:none}#optLink{display:inline}
+  .pad{grid-template-columns:repeat(9,1fr);gap:4px}
+  .pad button{font-size:25px;padding:0;height:58px;border-radius:9px;background:var(--panel)}
+  .pad button small{font-size:10px;margin-top:2px}
+  .notes{font-size:calc(var(--size)/40);padding:1px}
+  .link{padding:2px 4px;font-size:12px}
+  #doneBox{padding:6px;font-size:14px}
+  #book{padding:calc(14px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom));gap:16px}
   h1{font-size:21px}.prog strong{font-size:42px}
+  .hero{padding:16px;gap:14px;backdrop-filter:none}.hero .cta{width:100%}
+  .who{width:100%}.who button{flex:1;padding:9px 6px;font-size:13px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips button{flex:none}
+  #grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px}.tile{border-radius:10px}.tile b{font-size:18px}
+  #dlgBox,#cfmBox{padding:18px;border-radius:16px}
+  .ovl{padding:10px}.row button{flex:1 1 auto}
+  .stars{font-size:46px}
+  #toast{bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+/* ---------- Handy quer: Brett links, Bedienung rechts ---------- */
+@media (max-height:540px) and (orientation:landscape){
+  body{--size:min(calc(100vh - 60px),50vw)}
+  section{min-height:100vh}
+  .phead{padding:4px max(12px,env(safe-area-inset-left)) 2px}.phead button{padding:4px 12px}
+  .ptitle strong{font-size:16px}
+  main{flex-wrap:nowrap;gap:16px;padding:0 10px 4px}
+  .board,aside{backdrop-filter:none}
+  aside{padding:8px;gap:6px;width:300px}
+  .stats div{padding:2px}.stats strong{font-size:15px}.stats small{font-size:9px}
+  .tools{gap:5px}.tools button{padding:5px 0;font-size:13px}
+  .pad{gap:5px}.pad button{font-size:20px;padding:4px 0}.pad button small{display:none}
+  .link{padding:0;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
@@ -299,7 +347,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
           <button id="tCheck" title="Falsche Felder markieren, zählt als Hilfe">Prüfen</button><button id="tHint" title="Markiertes Feld auflösen, zählt als Hilfe">Tipp</button><button id="tOpt">Optionen</button>
         </div>
         <div class="pad" id="pad"></div>
-        <button class="link" id="restart">Seite neu starten</button>
+        <div id="links"><button class="link" id="restart">Seite neu starten</button><button class="link" id="optLink">Optionen</button></div>
       </aside>
     </main>
   </section>
@@ -603,7 +651,7 @@ function place(n,hint){const ok=n===+SOL[sel];
   if(val[sel]===n&&!hint){erase();return}
   snap();val[sel]=n;wrong.delete(sel);notes[sel]=0;const groups=unitsOf(sel);groups.flat().forEach(i=>notes[i]&=~(1<<n));
   if(hint){P.e++;flow=0}else addFlow(1);
-  tone(note(Math.min(flow,10)),.14);render(sel);burst(...center(sel),26,5);persist();
+  tone(note(Math.min(flow,10)),.14);if(navigator.vibrate)navigator.vibrate(8);render(sel);burst(...center(sel),26,5);persist();
   let k=0;groups.forEach(g=>{if(new Set(g.map(i=>val[i]).filter(Boolean)).size===9)setTimeout(()=>lineFx(g),k++*260)});
   if(solved())setTimeout(win,700+k*260)}
 function erase(){if(given[sel]||locked()||(!val[sel]&&!notes[sel]))return;snap();val[sel]=0;notes[sel]=0;wrong.delete(sel);tone(200,.06,.05);persist();render()}
@@ -639,7 +687,7 @@ $("winBook").onclick=()=>{$("win").classList.remove("on");go(0)};
 $("back").onclick=()=>go(0);$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
 function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){S.nh=(S.nh||0)+1;save();toast("Notizen an: Ziffern werden jetzt klein als Merkhilfe eingetragen.")}}
 $("tNotes").onclick=toggleNotes;
-$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
+$("optLink").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
 $("tHint").onclick=()=>{if(!given[sel]&&val[sel]!==+SOL[sel]&&!locked())place(+SOL[sel],true)};
 $("restart").onclick=async()=>{const n=cur;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf Seite "+n+" werden gelöscht und die Zeit beginnt bei null. Sterne und Bestzeit bleiben erhalten.","Neu starten",true)||cur!==n)return;P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();openPage(cur)};
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
