@@ -86,6 +86,13 @@ h1 b{color:var(--accent2)}
 .bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
 .who{display:flex;gap:8px;flex-wrap:wrap}
 .who button,.chips button{padding:8px 14px;font-size:14px;border-radius:999px}
+.who .ic,.shT{display:none}
+/* Handy: vier gleich breite Knöpfe mit Symbol und einem Wort */
+@media(max-width:599px){.lgT{display:none}.shT{display:inline}
+  .bhead>div:first-child{width:100%}.who{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+  .who button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 2px 9px;border-radius:14px;font-size:12.5px;letter-spacing:.02em;position:relative;background:var(--panel)}
+  .who .ic{display:block;width:23px;height:23px}
+  .who button.todo::after{content:"";position:absolute;top:6px;left:calc(50% + 14px);width:9px;height:9px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 2px var(--bg),0 0 10px var(--accent2)}}
 .hero{display:flex;flex-wrap:wrap;align-items:center;gap:22px 34px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 26px;backdrop-filter:blur(8px)}
 .prog{flex:1;min-width:250px}
 .prog .big{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
@@ -413,7 +420,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
   <section id="book">
     <header class="bhead">
       <div><p class="kicker" id="owner">Das Buch der 300</p><h1>Sudoku <b>Wahnsinn</b></h1></div>
-      <div class="who"><button id="syncBtn">Auf allen Geräten spielen</button><button id="frBtn">Freunde</button><button id="stBtn">Statistik</button><button id="optBtn">Optionen</button></div>
+      <div class="who"><button id="syncBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="13" height="9.5" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="16.5" y="9" width="5" height="10.5" rx="1.3"/></svg><span class="lgT" id="syncLg">Auf allen Geräten spielen</span><span class="shT" id="syncSh">Geräte</span></button><button id="frBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17.2 14.6c2 .3 3.4 1.7 3.8 4.4"/></svg>Freunde</button><button id="stBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Statistik</button><button id="optBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>Optionen</button></div>
     </header>
     <div class="hero">
       <div class="prog">
@@ -424,7 +431,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
       <div class="heroBtns"><button class="cta" id="cont">Weiterspielen<small id="contSub"></small></button>
         <button class="day" id="dayBtn">Tagesseite<small id="daySub"></small></button></div>
     </div>
-    <p class="warn" id="hint" hidden>Dein Fortschritt liegt bisher nur auf diesem Gerät. Tippe oben auf den Knopf, dann ist er gesichert und du kannst überall weiterspielen.</p>
+    <p class="warn" id="hint" hidden>Dein Fortschritt liegt bisher nur auf diesem Gerät. Tippe oben auf <span class="lgT">den Knopf</span><span class="shT">„Geräte“</span>, dann ist er gesichert und du kannst überall weiterspielen.</p>
     <p class="warn" id="warn" hidden>Hinweis: In dieser Vorschau kann der Browser nichts speichern. Der Fortschritt hält nur, bis der Tab geschlossen wird.</p>
     <div class="chips" id="chips">
       <button data-f="" class="on">Alle</button><button data-f="open">Offen</button><button data-f="0">Leicht</button><button data-f="1">Mittel</button><button data-f="2">Schwer</button>
@@ -728,7 +735,8 @@ async function sync(){if(!linked())return;if(syncing){syncAgain=true;return}sync
   syncing=false;syncLabel();if(syncAgain){syncAgain=false;queueSync(1500)}}
 function queueSync(ms=2500){dirty=true;if(!linked())return;clearTimeout(syncT);syncT=setTimeout(sync,ms)}
 function syncLabel(){const who=user?(user.displayName||user.email||"Konto").split(/[ @]/)[0]:"";
-  $("syncBtn").textContent=syncState==="err"&&linked()?"Gerade offline":user?"Angemeldet · "+who:S.code?"Code · "+S.code.slice(0,4)+"…":FIREBASE?"Anmelden":"Auf allen Geräten spielen";
+  const off=syncState==="err"&&linked();$("syncSh").textContent=off?"Offline":"Geräte";$("syncBtn").classList.toggle("todo",!user&&!S.code);
+  $("syncLg").textContent=off?"Gerade offline":user?"Angemeldet · "+who:S.code?"Code · "+S.code.slice(0,4)+"…":FIREBASE?"Anmelden":"Auf allen Geräten spielen";
   const h=$("hint");if(h)h.hidden=!(!user&&!S.acct&&!S.code&&Object.values(S.pages).some(x=>x.done))}
 
 /* ---------- Konto (Firebase): Anmeldung mit Google oder E-Mail-Link ---------- */
