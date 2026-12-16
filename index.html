@@ -109,40 +109,12 @@ h1 b{color:var(--accent2)}
 @media(hover:none){.tile:hover{background:linear-gradient(140deg,var(--tb) 35%,color-mix(in srgb,var(--a) 45%,var(--tb)))}}
 .tile[data-s=done]{border-color:var(--a);background:var(--a);color:var(--tb);box-shadow:0 0 16px color-mix(in srgb,var(--a) 50%,transparent)}
 .tile[data-s=done] b{position:absolute;left:9%;top:8%;font-size:12px;opacity:.85}
-.tile[data-s=done] .ck{width:54%;height:auto;color:var(--tb);position:relative;z-index:1}
-.tile[data-s=done]{overflow:hidden}.tile[data-s=done] b{z-index:1}
-/* Gelöste Kacheln deuten ihre Welt an; nur sichtbare Kacheln bewegen sich */
-.tile.vis[data-s=done]::before{content:"";position:absolute;inset:0;pointer-events:none}
-.tile.vis[data-w=neon]::before{inset:22%;border:2px solid color-mix(in srgb,var(--tb) 70%,transparent);border-radius:50%;animation:tRing 2.6s ease-out infinite}
-@keyframes tRing{0%{scale:.3;opacity:.8}100%{scale:2.1;opacity:0}}
-.tile.vis[data-w=hole]::before{inset:-30%;background:conic-gradient(from 0deg,transparent 0 60%,color-mix(in srgb,var(--tb) 55%,transparent) 80%,transparent);animation:spin 3.2s linear infinite}
-.tile.vis[data-s=done][data-w=glitch] .ck{animation:tJit 1.7s steps(1) infinite;animation-delay:calc(var(--i)*-.41s);filter:drop-shadow(2px 0 var(--a2)) drop-shadow(-2px 0 #fff)}
-@keyframes tJit{0%,82%{translate:0}84%{translate:-3px 1px}88%{translate:3px -1px}92%{translate:-1px 0}96%{translate:0}}
-.tile.vis[data-w=ink]::before{background:radial-gradient(60% 50% at 50% 100%,color-mix(in srgb,var(--tb) 50%,transparent),transparent 70%);animation:tBlob 3.6s ease-in-out infinite}
-@keyframes tBlob{50%{scale:1.25 1.6;translate:6% -8%}}
-.tile.vis[data-w=lava]::before{background:radial-gradient(circle at 28% 120%,color-mix(in srgb,#fff 75%,var(--a)) 0 8%,transparent 9%),radial-gradient(circle at 70% 132%,color-mix(in srgb,#fff 75%,var(--a)) 0 6%,transparent 7%),radial-gradient(circle at 48% 145%,color-mix(in srgb,#fff 65%,var(--a)) 0 5%,transparent 6%);animation:tRise 2.4s linear infinite}
-@keyframes tRise{0%{translate:0 20%;opacity:0}20%{opacity:.95}100%{translate:0 -125%;opacity:0}}
-.tile.vis[data-w=sea]::before{background:repeating-radial-gradient(circle at 50% 120%,transparent 0 12%,color-mix(in srgb,var(--tb) 32%,transparent) 13% 15%);animation:tWave 3s linear infinite}
-@keyframes tWave{to{scale:1.6;opacity:0}}
-.tile.vis[data-w=storm]::before{background:#fff;opacity:0;animation:tBolt 3.4s linear infinite}
-@keyframes tBolt{0%,88%,100%{opacity:0}90%{opacity:.75}92%{opacity:.1}94%{opacity:.6}}
-.tile.vis[data-w=ice]::before{background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%);translate:-120% 0;animation:tShine 2.9s ease-in-out infinite}
-@keyframes tShine{0%,45%{translate:-120% 0}80%,100%{translate:120% 0}}
-.tile.vis[data-w=synth]::before{inset:-20% 0;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--tb) 38%,transparent) 0 2px,transparent 2px 8px);animation:tScan 1.2s linear infinite}
-@keyframes tScan{to{translate:0 8px}}
-.tile.vis[data-w=jungle]::before{background:radial-gradient(circle at 22% 30%,#fff 0 4%,transparent 9%),radial-gradient(circle at 78% 68%,#fff 0 3.5%,transparent 8%),radial-gradient(circle at 70% 18%,#fff 0 3%,transparent 7%);animation:tGlow 2.2s ease-in-out infinite}
-@keyframes tGlow{0%,100%{opacity:.1;translate:0 0}50%{opacity:.95;translate:4% -5%}}
-.tile.vis[data-w=candy]::before{inset:-40%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 6px,transparent 6px 14px);animation:tStripe 1.4s linear infinite}
-@keyframes tStripe{to{translate:19.8px 0}}
-.tile.vis[data-w=blue]::before{inset:10%;border:2px dashed color-mix(in srgb,var(--tb) 60%,transparent);border-radius:50%;animation:spin 7s linear infinite}
-.tile.vis[data-s=done]::before{animation-delay:calc(var(--i)*-.41s)}
+.tile[data-s=done] .ck{width:54%;height:auto;color:var(--tb)}
 @media(hover:hover){.tile[data-s=done]:hover{background:color-mix(in srgb,var(--a) 86%,#fff);border-color:var(--a)}}
 @media(hover:none){.tile[data-s=done]:hover{background:var(--a)}}
 
 .tile.cur{outline:2px solid var(--fg);outline-offset:3px;animation:cur 1.4s ease-in-out infinite}
-@keyframes cur{50%{outline-offset:6px;box-shadow:0 0 34px var(--a);scale:1.07}}
-.tile.cur::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--a);pointer-events:none;animation:tPing 1.4s ease-out infinite}
-@keyframes tPing{to{scale:1.55;opacity:0}}
+@keyframes cur{50%{outline-offset:6px;box-shadow:0 0 26px var(--a)}}
 #grid[data-f="0"] .tile:not([data-d="0"]),#grid[data-f="1"] .tile:not([data-d="1"]),#grid[data-f="2"] .tile:not([data-d="2"]),
 #grid[data-f=open] .tile:not([data-s=open]){display:none}
 .legend{font-size:13px;color:var(--dim);line-height:1.6}
@@ -309,7 +281,6 @@ body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accen
 .tile.shakeT{animation:shake .3s}
 #doneBox button{margin-top:8px;padding:7px 14px;font-size:14px}
 body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitching #view,body.calm .disk,body.calm .tile{animation:none!important}
-body.calm .tile::before,body.calm .tile::after{display:none!important}body.calm .tile .ck{animation:none!important;filter:none!important}
 #dlgBox{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:26px;width:min(520px,94vw);display:flex;flex-direction:column;gap:14px;text-align:left}
 #dlgBox h3{font-size:22px}
 #dlgBox.wide{width:min(1000px,94vw)}
@@ -580,17 +551,14 @@ const note=k=>262*Math.pow(2,SCALE[Math.min(k,SCALE.length-1)]/12);
 /* ---------- Buch-Ansicht ---------- */
 const LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const CHECK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
-// Nur Kacheln im Bild bewegen sich, sonst liefen bis zu 300 Animationen gleichzeitig.
-const tileIO="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("vis",e.isIntersecting)),{rootMargin:"60px"}):null;
-function watchTiles(){const ts=$("grid").querySelectorAll('.tile[data-s=done]');if(!tileIO){ts.forEach(t=>t.classList.add("vis"));return}tileIO.disconnect();ts.forEach(t=>tileIO.observe(t))}
 function showBook(){stopTimer();fin=0;FE=0;prT=0;document.body.classList.remove("hot");document.body.style.setProperty("--pr",0);document.body.dataset.view="book";const fr=frontier(),done=[0,0,0];let stars=0,solved=0;
   applyTheme(themeOf(fr));document.body.style.setProperty("--heat",0);
   let html="";
   for(let n=1;n<=N;n++){const d=BOOK[n-1][2],T=themeOf(n),p=S.pages[n],dn=isDone(n),s=dn?"done":unlocked(n)?"open":"lock";
     if(dn){solved++;done[d]++;stars+=p.stars||1}
-    html+=`<button class="tile${n===fr&&!dn?" cur":""}" data-n="${n}" data-d="${d}" data-s="${s}" data-w="${T.W.id}" style="--i:${n%7};--a:${T.vars.accent};--a2:${T.vars.accent2};--tb:${T.vars.bg};--tf:${T.vars.fg}" title="Seite ${n} · ${DIFF[d]} · ${T.W.name}${dn?" · abgeschlossen, zum Ansehen":""}" aria-label="Seite ${n}, ${DIFF[d]}, ${s==="lock"?"gesperrt":s==="done"?"abgeschlossen, ansehen":"offen"}">`
+    html+=`<button class="tile${n===fr&&!dn?" cur":""}" data-n="${n}" data-d="${d}" data-s="${s}" style="--a:${T.vars.accent};--a2:${T.vars.accent2};--tb:${T.vars.bg};--tf:${T.vars.fg}" title="Seite ${n} · ${DIFF[d]} · ${T.W.name}${dn?" · abgeschlossen, zum Ansehen":""}" aria-label="Seite ${n}, ${DIFF[d]}, ${s==="lock"?"gesperrt":s==="done"?"abgeschlossen, ansehen":"offen"}">`
       +`<b>${n}</b>${dn?CHECK:s==="lock"?LOCK:`<span class="dots">${"<i></i>".repeat(d+1)}</span>`}</button>`}
-  $("grid").innerHTML=html;watchTiles();
+  $("grid").innerHTML=html;
   $("pSolved").textContent=solved;document.body.style.setProperty("--prog",solved/N);
   $("split").innerHTML=DIFF.map((x,d)=>`<span>${x} <b>${done[d]}</b>/100</span>`).join("");
   $("owner").textContent=S.name?`Das Buch der 300 · gehört ${S.name}`:"Das Buch der 300";
