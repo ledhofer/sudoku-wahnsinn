@@ -198,10 +198,35 @@ body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accen
 .row button{padding:11px 18px}
 #win{z-index:65;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:none}
 #dlg{z-index:70}
-.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:16px;cursor:pointer}
-.opt small{display:block;font-size:13px;color:var(--dim);line-height:1.4;margin-top:2px}
-.opt input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
-#dlgBox .opt input[type=text]{width:55%}
+#dlgBox{max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
+#dlgBox>*{flex:none}
+.ohead{display:flex;justify-content:space-between;align-items:center}
+.ohead h3{font-size:26px!important;letter-spacing:.06em;text-transform:uppercase}
+.x{width:40px;height:40px;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.sect{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2);font-weight:700;margin:6px 0 -6px 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 5%,transparent);overflow:hidden}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:16px;font-weight:600;cursor:pointer;padding:14px 16px}
+.opt+.opt,.card>*+*{border-top:1px solid var(--line)}
+.opt:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.opt small{display:block;font-size:13px;font-weight:400;color:var(--dim);line-height:1.4;margin-top:3px}
+#dlgBox .opt input[type=checkbox]{appearance:none;-webkit-appearance:none;width:50px;height:28px;padding:0;flex:none;border-radius:99px;background:var(--line);border:1px solid var(--line2);position:relative;cursor:pointer;transition:background .2s}
+#dlgBox .opt input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:translate .2s cubic-bezier(.3,1.6,.5,1),background .2s}
+#dlgBox .opt input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
+#dlgBox .opt input[type=checkbox]:checked::before{translate:22px 0;background:var(--bg)}
+#dlgBox .opt input[type=text]{width:52%;padding:9px 12px;text-align:right}
+.opt button{padding:8px 14px;font-size:14px;flex:none}
+.help{padding:6px 16px 10px;font-size:14px;line-height:1.45}
+.help div{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:8px 0}
+.help div+div{border-top:1px solid var(--line)}
+.help b{color:var(--accent)}
+.help span{color:var(--dim)}
+#cfm{z-index:80}
+#cfmBox{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:26px;width:min(440px,94vw);display:flex;flex-direction:column;gap:14px;text-align:left;animation:cfm .25s cubic-bezier(.3,1.5,.5,1)}
+#cfmBox h3{font-size:22px}#cfmBox p{font-size:15px;line-height:1.5;color:var(--dim)}
+#cfmBox .row{justify-content:flex-end}
+@keyframes cfm{0%{scale:.85;opacity:0}}
+.dangerBtn{background:var(--err);border-color:var(--err);color:#fff;font-weight:700}
+.dangerBtn:hover{background:var(--err);filter:brightness(1.15)}
 .code{font:700 clamp(20px,6vw,28px)/1 Consolas,monospace;letter-spacing:.1em;text-align:center;padding:16px 8px;border:1px dashed var(--line2);border-radius:12px;user-select:all;-webkit-user-select:all}
 #ci{text-transform:uppercase;letter-spacing:.1em;font-family:Consolas,monospace;text-align:center}
 #syncMsg:empty{display:none}
@@ -270,8 +295,8 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
         <div class="meter"><i></i></div>
         <div id="doneBox"></div>
         <div class="tools">
-          <button id="tNotes">Notizen</button><button id="tErase">Radieren</button><button id="tUndo">Zurück</button>
-          <button id="tCheck">Prüfen</button><button id="tHint">Tipp</button><button id="tOpt">Optionen</button>
+          <button id="tNotes" title="Kleine Merkziffern eintragen (Taste N)">Notizen</button><button id="tErase" title="Feld leeren (Entf)">Radieren</button><button id="tUndo" title="Letzten Schritt zurücknehmen (Strg+Z)">Zurück</button>
+          <button id="tCheck" title="Falsche Felder markieren, zählt als Hilfe">Prüfen</button><button id="tHint" title="Markiertes Feld auflösen, zählt als Hilfe">Tipp</button><button id="tOpt">Optionen</button>
         </div>
         <div class="pad" id="pad"></div>
         <button class="link" id="restart">Seite neu starten</button>
@@ -284,6 +309,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
 <div id="win" class="ovl"><h3 id="winT">GELÖST</h3><div class="stars" id="winStars"></div><p id="winsub"></p>
   <div class="row"><button class="cta" id="winNext">Umblättern ›</button><button id="winBook">Zum Buch</button></div></div>
 <div id="dlg" class="ovl"><div id="dlgBox"></div></div>
+<div id="cfm" class="ovl"><div id="cfmBox"></div></div>
 <canvas id="fx"></canvas>
 
 <script>
@@ -377,6 +403,11 @@ $("syncBtn").onclick=()=>syncDlg();$("invBtn").onclick=inviteDlg;$("optBtn").onc
 
 function dlg(html){$("dlgBox").innerHTML=html;$("dlg").classList.add("on")}
 const closeDlg=()=>$("dlg").classList.remove("on");
+function ask(title,text,okLabel,danger){return new Promise(res=>{const c=$("cfm");
+  $("cfmBox").innerHTML=`<h3>${title}</h3><p>${text}</p><div class="row"><button id="cfNo">Abbrechen</button><button id="cfOk" class="${danger?"dangerBtn":"cta"}">${okLabel}</button></div>`;
+  c.classList.add("on");const done=v=>{c.classList.remove("on");c.onclick=null;res(v)};
+  $("cfNo").onclick=()=>done(false);$("cfOk").onclick=()=>done(true);c.onclick=e=>{if(e.target===c)done(false)};
+  $("cfmBox").onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")done(false)};$("cfNo").focus()})}
 const refresh=()=>{if(document.body.dataset.view==="page"){$("eLabel").textContent=S.set.check?"Fehler":"Hilfen";render()}else showBook()};
 let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
 $("dlgBox").addEventListener("keydown",e=>e.stopPropagation());
@@ -386,15 +417,30 @@ function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede ein
   const ok=async()=>{S.name=$("nm").value.trim()||"Gast";save();closeDlg();showBook();if(!FIREBASE&&await autoCode())codeDlg()};
   $("nmOk").onclick=ok;$("nm").onkeydown=e=>{if(e.key==="Enter")ok()};$("nmCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;syncDlg()};$("nm").focus()}
 function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</small></span><input type="checkbox" data-k="${k}" ${(k==="snd"?S.snd:S.set[k])?"checked":""}></label>`;
-  dlg(`<h3>Optionen</h3>`
+  const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
+  dlg(`<div class="ohead"><h3>Optionen</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+   <p class="sect">Spiel</p><div class="card">`
    +o("check","Fehler sofort anzeigen","Aus: wie im Rätselheft, du findest Fehler selbst. An: falsche Ziffern werden sofort abgewiesen und gezählt.")
    +o("dup","Doppelte Ziffern markieren","Färbt Ziffern rot, die in einer Reihe, Spalte oder einem Block doppelt stehen.")
+   +`</div><p class="sect">Bild und Ton</p><div class="card">`
    +o("calm","Ruhige Effekte","Weniger Bewegung, kein Blitzen und Wackeln.")
    +o("snd","Ton","Jede Welt klingt anders.")
-   +`<label class="opt"><span>Name</span><input type="text" id="nm" maxlength="20" value="${esc(S.name)}"></label>
-   <div class="row"><button id="rs" class="danger">Fortschritt löschen</button><button class="cta" id="cl">Fertig</button></div>`);
-  $("rs").onclick=()=>{if(!confirm("Wirklich den ganzen Fortschritt löschen?"+(linked()?" Das gilt auch für dein Konto und deine anderen Geräte.":"")))return;S.pages={};save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()};
-  $("cl").onclick=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh()}}
+   +`</div><p class="sect">Dein Buch</p><div class="card">
+     <label class="opt"><span>Name</span><input type="text" id="nm" maxlength="20" value="${esc(S.name)}"></label>
+     <div class="opt"><span>Sichern und Geräte<small>${linked()?"Dein Fortschritt wird online gesichert.":"Noch nicht gesichert."}</small></span><button id="oSync">${linked()?"Code anzeigen":"Einrichten"}</button></div>
+     <div class="opt"><span>Fortschritt löschen<small>Alle Seiten, Sterne und Zeiten.</small></span><button id="rs" class="danger">Löschen</button></div>
+   </div><p class="sect">So funktioniert's</p><div class="card help">`
+   +h("Notizen","Merkzettel im Feld. Ist „Notizen“ an, schreibst du Ziffern klein als Möglichkeiten hinein, statt sie fest einzutragen. Wie mit Bleistift im Rätselheft.")
+   +h("Radieren","Leert das markierte Feld. Dieselbe Ziffer noch einmal tippen löscht sie auch.")
+   +h("Zurück","Nimmt den letzten Schritt zurück, beliebig oft.")
+   +h("Prüfen","Markiert alle falschen Felder. Zählt als Hilfe.")
+   +h("Tipp","Trägt im markierten Feld die richtige Ziffer ein. Zählt als Hilfe.")
+   +h("Sterne","Drei ohne Hilfe, zwei bei höchstens zwei Hilfen, sonst einer.")
+   +`</div><div class="row"><button class="cta" id="cl">Fertig</button></div>`);
+  const done=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh()};
+  $("cl").onclick=done;$("clx").onclick=done;$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
+  $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten, Sterne und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
+    S.pages={};save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
 
 /* ---------- Anmeldung per Code: derselbe Spielstand auf allen Geräten ---------- */
 const API="https://textdb.dev/api/data/sudoku-wahnsinn-",A32="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -471,7 +517,7 @@ function acctDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
   if(user){dlg(`<h3>Du bist angemeldet</h3><p>Als ${esc(user.email||user.displayName||"Konto")}. Dein Buch wird automatisch gesichert. Melde dich auf einem anderen Gerät genauso an, dann geht es dort an derselben Stelle weiter.</p>
     <p id="syncMsg"></p><div class="row"><button id="sy">Jetzt abgleichen</button><button id="lo">Abmelden</button><button class="cta" id="cl">Fertig</button></div>`);
     $("sy").onclick=async()=>{msg("Gleiche ab …");await sync();msg(syncState==="ok"?"Alles auf dem neuesten Stand.":"Keine Verbindung. Dein Stand bleibt auf diesem Gerät und wird später abgeglichen.")};
-    $("lo").onclick=async()=>{if(!confirm("Abmelden? Der Spielstand bleibt auf diesem Gerät und in deinem Konto."))return;try{await sync();await fb.U.signOut(fb.auth)}catch(e){}S.acct=0;save();syncLabel();acctDlg()};
+    $("lo").onclick=async()=>{if(!await ask("Abmelden?","Der Spielstand bleibt auf diesem Gerät und in deinem Konto.","Abmelden"))return;try{await sync();await fb.U.signOut(fb.auth)}catch(e){}S.acct=0;save();syncLabel();acctDlg()};
     $("cl").onclick=()=>{closeDlg();refresh()};return}
   dlg(`<h3>Anmelden</h3><p>Einmal anmelden, dann ist dein Fortschritt gesichert und du spielst auf jedem Gerät am selben Buch weiter. Was du bisher auf diesem Gerät gelöst hast, bleibt erhalten.</p>
    <div class="row"><button class="cta" id="gg">Mit Google anmelden</button></div>
@@ -496,7 +542,7 @@ function codeDlg(){const msg=t=>{const m=$("syncMsg");if(m)m.textContent=t};
     $("sh").onclick=()=>shareLink(linkFor(S.code,S.name),"Mein Sudoku-Buch",t=>msg(t+" Schick ihn dir selbst und öffne ihn auf dem anderen Gerät."));
     $("cp").onclick=()=>{try{navigator.clipboard.writeText(showCode(S.code));$("cp").textContent="Kopiert"}catch(e){msg("Kopieren geht hier nicht, bitte abschreiben.")}};
     $("sy").onclick=async()=>{msg("Gleiche ab …");await sync();msg(syncState==="ok"?"Alles auf dem neuesten Stand.":"Keine Verbindung. Dein Stand bleibt auf diesem Gerät und wird später abgeglichen.")};
-    $("lo").onclick=()=>{if(confirm("Abmelden? Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert. Notiere dir vorher den Code, wenn du ihn wieder brauchst.")){S.code="";S.noCode=1;save();syncLabel();codeDlg()}};
+    $("lo").onclick=async()=>{if(await ask("Abmelden?","Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert. Notiere dir vorher den Code, wenn du ihn wieder brauchst.","Abmelden",true)){S.code="";S.noCode=1;save();syncLabel();codeDlg()}};
     $("cl").onclick=()=>{closeDlg();refresh()};return}
   dlg(`<h3>Sichern und überall spielen</h3><p>Mit einem Code wird dein Fortschritt online gesichert und du spielst auf Handy, Tablet und Rechner am selben Buch weiter. Gespeichert wird nur der Spielstand, nicht dein Name.</p>
    <div class="row"><button class="cta" id="mk">Neuen Code erstellen</button></div>
@@ -591,10 +637,11 @@ function nextOpen(){for(let n=cur+1;n<=N;n++)if(!isDone(n)&&unlocked(n))return n
 $("winNext").onclick=()=>{$("win").classList.remove("on");go(nextOpen())};
 $("winBook").onclick=()=>{$("win").classList.remove("on");go(0)};
 $("back").onclick=()=>go(0);$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
-$("tNotes").onclick=()=>{notesMode=!notesMode;render()};
+function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){S.nh=(S.nh||0)+1;save();toast("Notizen an: Ziffern werden jetzt klein als Merkhilfe eingetragen.")}}
+$("tNotes").onclick=toggleNotes;
 $("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
 $("tHint").onclick=()=>{if(!given[sel]&&val[sel]!==+SOL[sel]&&!locked())place(+SOL[sel],true)};
-$("restart").onclick=()=>{if(!confirm("Diese Seite von vorn beginnen? Sterne und Bestzeit bleiben erhalten."))return;P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();openPage(cur)};
+$("restart").onclick=async()=>{const n=cur;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf Seite "+n+" werden gelöscht und die Zeit beginnt bei null. Sterne und Bestzeit bleiben erhalten.","Neu starten",true)||cur!==n)return;P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();openPage(cur)};
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
   if(flow>0&&Date.now()-lastPlace>4000){flow--;lastPlace=Date.now();showFlow()}},1000)}
 function stopTimer(){clearInterval(timer);timer=0;if(P)save()}
@@ -610,9 +657,9 @@ function route(){$("win").classList.remove("on");const cm=location.hash.match(/^
   const m=location.hash.match(/^#\/(seite|vorschau)\/(\d+)/);preview=!!m&&m[1]==="vorschau";
   const n=m?+m[2]:0;if(n>=1&&n<=N&&(preview||unlocked(n)))openPage(n);else showBook()}
 addEventListener("popstate",route);addEventListener("hashchange",route);
-addEventListener("keydown",e=>{if(document.body.dataset.view!=="page"||$("dlg").classList.contains("on"))return;
+addEventListener("keydown",e=>{if(document.body.dataset.view!=="page"||$("dlg").classList.contains("on")||$("cfm").classList.contains("on"))return;
   if(e.key>="1"&&e.key<="9")input(+e.key);
-  else if(e.key==="n"||e.key==="N"){notesMode=!notesMode;render()}
+  else if(e.key==="n"||e.key==="N")toggleNotes();
   else if(e.key==="Backspace"||e.key==="Delete"||e.key==="0")erase();
   else if((e.ctrlKey||e.metaKey)&&e.key==="z"){undoStep();e.preventDefault()}
   else if(e.key==="Escape")go(0);
