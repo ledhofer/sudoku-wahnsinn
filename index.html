@@ -8,12 +8,14 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Sudoku Wahnsinn – Das Buch der 300</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{--size:min(74vh,620px,94vw);--heat:0;--prog:0;
+body{--size:min(calc(100vh - 110px),calc(100vw - 430px),760px);--heat:0;--prog:0;
   background:var(--bg);color:var(--fg);font-family:var(--font);overflow-x:hidden;perspective:1600px;
   -webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
@@ -127,7 +129,7 @@ body[data-fam=bolt] .cell.sel{animation:pulse 1.1s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:inset 0 0 0 2px var(--accent2),inset 0 0 22px var(--accent2)}}
 body[data-fam=glitch] .cell.user .d{text-shadow:2px 0 var(--accent2),-2px 0 var(--accent)}
 body[data-fam=glitch] .cell.flick{translate:4px 0;filter:invert(1)}
-body[data-world=ink] .cell.user,body[data-world=candy] .cell.user{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:calc(var(--size)/18)}
+body[data-world=ink] .cell.user,body[data-world=candy] .cell.user{font-family:"Segoe Print","Bradley Hand","Noteworthy","Comic Sans MS",cursive;font-size:calc(var(--size)/18)}
 .notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;place-items:center;padding:2px;font-size:calc(var(--size)/46);color:var(--dim);line-height:1}
 
 /* Ziffer erscheint */
@@ -166,19 +168,20 @@ body[data-fam=ink] .cell.wave{animation:wave-ink .9s ease both}
 body[data-fam=bounce] .cell.wave{animation:wave-bounce .7s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes wave-bounce{35%{translate:0 -18px;scale:1.15;background:var(--accent2);color:var(--bg);border-radius:30%}70%{translate:0 3px;scale:1.05 .9}}
 
-aside{width:310px;max-width:94vw;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(8px)}
+aside{width:clamp(300px,29vw,400px);max-width:94vw;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(8px)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .stats div{border:1px solid var(--line);border-radius:10px;padding:7px 4px}
 .stats small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.stats strong{font-size:22px;font-variant-numeric:tabular-nums}
+.stats strong{font-size:clamp(22px,2.9vh,28px);font-variant-numeric:tabular-nums}
 #combo.bump{animation:bump .35s}
 @keyframes bump{40%{scale:1.7;color:var(--accent2)}}
 aside .meter i{width:calc(100%*var(--heat))}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tools button{padding:9px 0;font-size:14px}
+.tools button{padding:clamp(9px,2.1vh,19px) 0;font-size:clamp(14px,2.1vh,18px)}
 .tools button.on{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pad button{font-size:25px;padding:8px 0 5px;line-height:1}
+.pad button{font-size:clamp(25px,4.4vh,40px);padding:clamp(8px,2.5vh,26px) 0 clamp(5px,1.9vh,20px);line-height:1}
+#padErase,#gear{display:none}
 .pad button small{display:block;font-size:10px;color:var(--dim);margin-top:3px}
 .pad button.out{opacity:.25}
 #doneBox{display:none;text-align:center;border:1px solid var(--accent2);border-radius:12px;padding:10px;font-size:15px}
@@ -247,51 +250,81 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
 #dlgBox textarea{height:84px;font-size:16px;font-family:Consolas,monospace;resize:none;word-break:break-all}
 .danger{border-color:var(--err);color:var(--err)}
 
-/* ---------- Handy hochkant: alles auf einem Bildschirm, nichts scrollt ---------- */
-@media (max-width:900px) and (orientation:portrait){
-  body{--size:min(96vw,calc(100vh - 262px))}
-  @supports (height:100dvh){body{--size:min(96vw,calc(100dvh - 262px))}#page{height:100dvh!important}}
+@supports (height:100dvh){body{--size:min(calc(100dvh - 110px),calc(100vw - 430px),760px)}}
+@media (pointer:coarse){.board,aside,.hero{backdrop-filter:none}}
+/* ---------- iPhone hochkant: alles auf einem Bildschirm, große Tasten in Daumenhöhe ---------- */
+@media (max-width:599px) and (orientation:portrait){
+  body{--size:min(calc(100vw - 14px),calc(100vh - 290px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+  @supports (height:100dvh){body{--size:min(calc(100vw - 14px),calc(100dvh - 290px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}#page{height:100dvh!important}}
   body[data-view=page]{overflow:hidden}
   #page{height:100vh;min-height:0}
-  .phead{padding:calc(6px + env(safe-area-inset-top)) 10px 4px;gap:6px}
-  .phead button{padding:0 12px;min-width:42px;height:40px}
-  .phead #back span{display:none}
-  .ptitle strong{font-size:17px}#pWorld{display:none}
-  main{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:8px;padding:2px 0 calc(6px + env(safe-area-inset-bottom));overflow-y:auto;min-height:0}
-  .board{backdrop-filter:none;flex:none}
-  aside{width:min(96vw,640px);padding:0;gap:7px;background:none;border:0;backdrop-filter:none;flex:none}
+  .phead{padding:calc(6px + env(safe-area-inset-top)) 8px 4px;gap:6px}
+  .phead button{padding:0;width:44px;height:44px;font-size:20px;border-radius:12px;background:var(--panel)}
+  .phead #back span,#prev,#next{display:none}#gear{display:block}
+  .ptitle{gap:1px 8px;align-items:center}.ptitle strong{font-size:18px}
+  .badge{font-size:11px;padding:1px 8px}#pWorld{width:100%;font-size:12px;line-height:1.1}
+  main{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:8px;padding:2px 0 calc(8px + env(safe-area-inset-bottom));overflow:hidden;min-height:0}
+  .board{flex:none}
+  aside{flex:1;min-height:0;width:calc(100vw - 14px);max-width:none;padding:0;gap:7px;background:none;border:0}
   .stats{gap:6px}
-  .stats div{padding:3px 4px;display:flex;align-items:baseline;justify-content:center;gap:6px;border-radius:8px;background:var(--panel)}
-  .stats small{font-size:10px}.stats strong{font-size:16px}
+  .stats div{padding:5px 4px;display:flex;align-items:baseline;justify-content:center;gap:6px;border-radius:10px;background:var(--panel)}
+  .stats small{font-size:10px}.stats strong{font-size:17px}
   aside .meter{height:5px}
-  .tools{grid-template-columns:repeat(5,1fr);gap:5px}
-  .tools button{padding:0;height:42px;font-size:13px;background:var(--panel)}
-  #tOpt{display:none}#optLink{display:inline}
-  .pad{grid-template-columns:repeat(9,1fr);gap:4px}
-  .pad button{font-size:25px;padding:0;height:58px;border-radius:9px;background:var(--panel)}
-  .pad button small{font-size:10px;margin-top:2px}
-  .notes{font-size:calc(var(--size)/40);padding:1px}
-  .link{padding:2px 4px;font-size:12px}
   #doneBox{padding:6px;font-size:14px}
+  .tools{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:auto}
+  .tools button{padding:0;height:clamp(46px,6.4vh,58px);font-size:15px;font-weight:600;background:var(--panel);border-radius:12px}
+  #tOpt,#tErase,#links{display:none}
+  .pad{grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:6px;flex:1;min-height:112px;max-height:190px}
+  .pad button{font-size:clamp(28px,8vw,36px);padding:0;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .pad button small{font-size:11px;margin-top:2px}
+  #padErase{display:flex}
+  .notes{font-size:calc(var(--size)/38);padding:1px}
   #book{padding:calc(14px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom));gap:16px}
-  h1{font-size:21px}.prog strong{font-size:42px}
-  .hero{padding:16px;gap:14px;backdrop-filter:none}.hero .cta{width:100%}
-  .who{width:100%}.who button{flex:1;padding:9px 6px;font-size:13px}
-  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips button{flex:none}
-  #grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px}.tile{border-radius:10px}.tile b{font-size:18px}
-  #dlgBox,#cfmBox{padding:18px;border-radius:16px}
-  .ovl{padding:10px}.row button{flex:1 1 auto}
-  .stars{font-size:46px}
+  h1{font-size:22px}.prog strong{font-size:44px}
+  .hero{padding:16px;gap:14px}.hero .cta{width:100%;padding:16px}
+  .who{width:100%}.who button{flex:1;padding:0 6px;min-height:44px;font-size:13px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips button{flex:none;min-height:40px;padding:0 16px}
+  #grid{grid-template-columns:repeat(6,1fr);gap:7px}.tile{border-radius:11px}.tile b{font-size:19px}
+  #dlgBox,#cfmBox{padding:18px;border-radius:18px}
+  .ovl{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  .row button{flex:1 1 auto;min-height:46px}
+  .stars{font-size:48px}
   #toast{bottom:calc(14px + env(safe-area-inset-bottom))}
 }
-/* ---------- Handy quer: Brett links, Bedienung rechts ---------- */
+/* ---------- iPad hochkant: großes Brett oben, Bedienung in voller Breite darunter ---------- */
+@media (min-width:600px) and (max-width:1100px) and (orientation:portrait){
+  body{--size:min(calc(100vw - 48px),calc(100vh - 350px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),900px)}
+  @supports (height:100dvh){body{--size:min(calc(100vw - 48px),calc(100dvh - 350px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),900px)}#page{height:100dvh!important}}
+  body[data-view=page]{overflow:hidden}
+  #page{height:100vh;min-height:0}
+  .phead{padding:calc(12px + env(safe-area-inset-top)) 24px 8px}
+  .phead button{height:48px;min-width:48px;font-size:18px;padding:0 16px;background:var(--panel)}
+  #gear{display:block}
+  .ptitle strong{font-size:24px}.badge{font-size:13px}#pWorld{font-size:16px}
+  main{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:14px;padding:4px 0 calc(16px + env(safe-area-inset-bottom));overflow:hidden;min-height:0}
+  .board{flex:none}
+  aside{flex:1;min-height:0;width:var(--size);max-width:none;padding:0;gap:12px;background:none;border:0}
+  .stats{gap:10px}
+  .stats div{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:8px;background:var(--panel)}
+  .stats small{font-size:12px}.stats strong{font-size:22px}
+  .tools{grid-template-columns:repeat(5,1fr);gap:10px;margin-top:auto}
+  .tools button{padding:0;height:clamp(54px,5.4vh,68px);font-size:17px;font-weight:600;background:var(--panel);border-radius:14px}
+  #tOpt,#links{display:none}
+  .pad{grid-template-columns:repeat(9,1fr);grid-auto-rows:1fr;gap:8px;flex:1;min-height:86px;max-height:124px}
+  .pad button{font-size:clamp(32px,4.6vw,44px);padding:0;background:var(--panel);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .pad button small{font-size:12px;margin-top:3px}
+  #book{padding:calc(24px + env(safe-area-inset-top)) 28px 60px}
+  #grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px}.tile b{font-size:24px}
+  .who button,.chips button{min-height:44px;padding:0 18px;font-size:15px}
+  #dlgBox{width:min(580px,90vw)}.row button{min-height:48px}
+}
+/* ---------- iPhone quer: Brett links, Bedienung rechts ---------- */
 @media (max-height:540px) and (orientation:landscape){
   body{--size:min(calc(100vh - 60px),50vw)}
   section{min-height:100vh}
   .phead{padding:4px max(12px,env(safe-area-inset-left)) 2px}.phead button{padding:4px 12px}
   .ptitle strong{font-size:16px}
-  main{flex-wrap:nowrap;gap:16px;padding:0 10px 4px}
-  .board,aside{backdrop-filter:none}
+  main{flex-wrap:nowrap;gap:16px;padding:0 max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left))}
   aside{padding:8px;gap:6px;width:300px}
   .stats div{padding:2px}.stats strong{font-size:15px}.stats small{font-size:9px}
   .tools{gap:5px}.tools button{padding:5px 0;font-size:13px}
@@ -330,7 +363,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
     <header class="phead">
       <button id="back">‹ <span>Buch</span></button>
       <div class="ptitle"><strong id="pNo"></strong><span class="badge" id="pDiff"></span><span id="pWorld"></span></div>
-      <div class="nav"><button id="prev" aria-label="Vorherige Seite">‹</button><button id="next" aria-label="Nächste Seite">›</button></div>
+      <div class="nav"><button id="gear" aria-label="Optionen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="prev" aria-label="Vorherige Seite">‹</button><button id="next" aria-label="Nächste Seite">›</button></div>
     </header>
     <main>
       <div class="stage"><div class="tilt" id="tilt"><div class="disk"></div><div class="board" id="board"></div></div></div>
@@ -382,7 +415,7 @@ function frontier(){for(let n=1;n<=N;n++)if(!isDone(n))return n;return N}
 const unlocked=n=>n>=1&&n<=N&&(isDone(n)||n<frontier()+OPEN_AHEAD);
 
 /* ---------- Welten: 12 Welten × 25 Farbvarianten = 300 einzigartige Seiten ---------- */
-const FONTS={sans:'"Bahnschrift","Segoe UI",system-ui,sans-serif',serif:'"Palatino Linotype","Book Antiqua",Georgia,serif',
+const FONTS={sans:'"Bahnschrift","DIN Alternate","Avenir Next Condensed","Segoe UI",system-ui,sans-serif',serif:'"Palatino Linotype","Book Antiqua",Georgia,serif',
   mono:'Consolas,"Cascadia Mono",Menlo,monospace',round:'"Trebuchet MS","Segoe UI",system-ui,sans-serif'};
 const WORLDS=[
  {id:"neon",name:"Neon-Reaktor",fam:"bolt",h:185,h2:310,bh:250,font:"sans",wave:"sawtooth"},
@@ -417,7 +450,7 @@ function applyTheme(T){TH=T;bgp=null;bolt=null;const b=document.body;
 
 /* ---------- Ton ---------- */
 let AC=null;
-function tone(f,d=.12,v=.12,when=0,type){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+function tone(f,d=.12,v=.12,when=0,type){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type||TH.W.wave;o.frequency.value=f;
   g.gain.setValueAtTime(o.type==="sine"||o.type==="triangle"?v:v*.45,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
   o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -475,6 +508,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
    +o("snd","Ton","Jede Welt klingt anders.")
    +`</div><p class="sect">Dein Buch</p><div class="card">
      <label class="opt"><span>Name</span><input type="text" id="nm" maxlength="20" value="${esc(S.name)}"></label>
+     ${document.body.dataset.view==="page"?'<div class="opt"><span>Diese Seite neu starten<small>Ziffern, Notizen und Zeit dieser Seite zurücksetzen.</small></span><button id="oRestart">Neu starten</button></div>':""}
      <div class="opt"><span>Sichern und Geräte<small>${linked()?"Dein Fortschritt wird online gesichert.":"Noch nicht gesichert."}</small></span><button id="oSync">${linked()?"Code anzeigen":"Einrichten"}</button></div>
      <div class="opt"><span>Fortschritt löschen<small>Alle Seiten, Sterne und Zeiten.</small></span><button id="rs" class="danger">Löschen</button></div>
    </div><p class="sect">So funktioniert's</p><div class="card help">`
@@ -486,7 +520,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
    +h("Sterne","Drei ohne Hilfe, zwei bei höchstens zwei Hilfen, sonst einer.")
    +`</div><div class="row"><button class="cta" id="cl">Fertig</button></div>`);
   const done=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh()};
-  $("cl").onclick=done;$("clx").onclick=done;$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
+  $("cl").onclick=done;$("clx").onclick=done;if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
   $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten, Sterne und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
     S.pages={};save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
 
@@ -613,6 +647,7 @@ for(let i=0;i<81;i++){const r=i/9|0,c=i%9,el=document.createElement("div");
   el.className="cell"+(c===8?" eR":c%3===2?" bR":"")+(r===8?" eB":r%3===2?" bB":"");
   el.onclick=()=>{sel=i;render()};board.appendChild(el);cells.push(el)}
 const padBtns=[];for(let n=1;n<=9;n++){const b=document.createElement("button");b.onclick=()=>input(n);$("pad").appendChild(b);padBtns.push(b)}
+{const b=document.createElement("button");b.id="padErase";b.setAttribute("aria-label","Feld leeren");b.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>';b.onclick=()=>erase();$("pad").appendChild(b)}
 const UNITS=[];for(let k=0;k<9;k++){const a=[0,1,2,3,4,5,6,7,8];UNITS.push(a.map(c=>k*9+c),a.map(r=>r*9+k),a.map(j=>((k/3|0)*3+(j/3|0))*9+(k%3)*3+j%3))}
 let cur=0,P=null,SOL="",val=[],given=[],notes=[],wrong=new Set(),undo=[],sel=40,flow=0,lastPlace=0,bad=null,notesMode=false,timer=0,preview=false;
 const full=()=>val.every(v=>v),solved=()=>val.every((v,i)=>v===+SOL[i]),locked=()=>!!(P&&P.done&&solved());
@@ -694,7 +729,7 @@ $("winBook").onclick=()=>{$("win").classList.remove("on");go(0)};
 $("back").onclick=()=>go(0);$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
 function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){S.nh=(S.nh||0)+1;save();toast("Notizen an: Ziffern werden jetzt klein als Merkhilfe eingetragen.")}}
 $("tNotes").onclick=toggleNotes;
-$("optLink").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
+$("optLink").onclick=optDlg;$("gear").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
 $("tHint").onclick=()=>{if(!given[sel]&&val[sel]!==+SOL[sel]&&!locked())place(+SOL[sel],true)};
 $("restart").onclick=async()=>{const n=cur;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf Seite "+n+" werden gelöscht und die Zeit beginnt bei null. Sterne und Bestzeit bleiben erhalten.","Neu starten",true)||cur!==n)return;P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();openPage(cur)};
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
