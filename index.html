@@ -590,8 +590,11 @@ const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>A32[x%3
 const showCode=c=>c.replace(/(.{4})(?=.)/g,"$1-"),normCode=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
 async function pullRemote(code){const r=await fetch(API+code,{cache:"no-store"});if(!r.ok)throw new Error("net");const t=(await r.text()).trim();if(!t)return null;
   let o=null;try{o=JSON.parse(t)}catch(e){}return o&&typeof o.pages==="object"?o:null}
-function pushRemote(code,keepalive){return fetch(API+code,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:!!keepalive,
-  body:JSON.stringify({v:1,u:Date.now(),pages:S.pages,daily:S.daily,friends:S.friends})}).then(r=>{if(!r.ok)throw new Error("net")})}
+// Der Name reist mit dem Buch: "nu" merkt, wann er zuletzt geändert wurde, der neuere gewinnt. "Gast" zählt nicht als Name.
+function stampName(){const n=S.name&&S.name!=="Gast"?S.name:"";if(n&&n!==S.ln){S.ln=n;S.nu=Date.now()}return n}
+function adoptName(R){if(!R||!R.name||typeof R.name!=="string"||(R.nu||0)<=(S.nu||0))return false;S.name=R.name.slice(0,20);S.nu=R.nu;S.ln=S.name;return true}
+function pushRemote(code,keepalive){const nm=stampName();return fetch(API+code,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:!!keepalive,
+  body:JSON.stringify({v:1,u:Date.now(),name:nm,nu:nm?S.nu:0,pages:S.pages,daily:S.daily,friends:S.friends})}).then(r=>{if(!r.ok)throw new Error("net")})}
 function mergeMap(T,R,ok){let ch=false;for(const n in R||{}){const a=T[n],b=R[n];if(!b||typeof b!=="object"||!ok(n))continue;
     if(!a){T[n]=b;ch=true;continue}
     const m=(b.u||0)>(a.u||0)?Object.assign({},b):a;if(m!==a)ch=true;
@@ -611,7 +614,7 @@ async function pullAll(){const out=[];if(S.code){const R=await pullRemote(S.code
 const pushFb=()=>fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{json:JSON.stringify({v:1,pages:S.pages,name:S.name}),u:Date.now()});
 async function pushAll(){const t=[];if(S.code)t.push(pushRemote(S.code));if(user&&fb)t.push(pushFb());await Promise.all(t)}
 async function sync(){if(!linked())return;if(syncing){syncAgain=true;return}syncing=true;
-  try{let ch=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(absorb(R))ch=true;if(!S.name&&R.name){S.name=String(R.name).slice(0,20);ch=true}}
+  try{let ch=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(absorb(R))ch=true;stampName();if(adoptName(R))ch=true}
     save();await pushAll();syncState="ok";
     if(S.code){try{if(Date.now()-inAt>300000){inAt=Date.now();if(await readInbox()){ch=true;save();await pushAll()}}await publish()}catch(e){}}
     if(ch){if(document.body.dataset.view==="page"){const q=daily?S.daily[daily]:S.pages[cur];if(q!==P)daily?openDaily():openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
@@ -643,8 +646,8 @@ async function loginCode(raw,name){const c=normCode(raw);if(c.length!==12)return
     // Hat dieses Gerät schon ein anderes Buch, wird gewechselt statt gemischt: sonst landet der eigene Fortschritt im Buch des anderen.
     const other=!!S.code&&S.code!==c;
     if(other){if(!await ask("Zu diesem Buch wechseln?","Dieses Gerät spielt gerade im Buch mit dem Code "+showCode(S.code)+". Wechselst du, öffnet sich hier das andere Buch. Dein jetziges Buch bleibt unter seinem Code gesichert, notiere ihn dir vorher.","Buch wechseln"))return"Abgebrochen. Du bleibst in deinem Buch.";
-      clearTimeout(syncT);await pushRemote(S.code);S.pages={};S.daily={};S.friends={};S.pub=0;S.last=1;lastPub=""}
-    absorb(R);if(Object.keys(S.friends).length)S.pub=1;S.code=c;delete S.noCode;syncState="ok";if(name&&(other||!S.name))S.name=name;if(!S.name)S.name="Gast";save();await pushRemote(c);
+      clearTimeout(syncT);await pushRemote(S.code);S.pages={};S.daily={};S.friends={};S.pub=0;S.last=1;lastPub="";S.name="";S.nu=0;S.ln=""}
+    absorb(R);if(Object.keys(S.friends).length)S.pub=1;S.code=c;delete S.noCode;syncState="ok";if(S.name==="Gast"){S.nu=0;S.ln=""}if(!adoptName(R)&&name&&!S.name)S.name=name;if(!S.name)S.name="Gast";save();await pushRemote(c);
     stopTimer();P=null;closeDlg();if(location.hash.length>2)history.replaceState(null,"",location.pathname+"#/");showBook();
     toast(other?"Buch gewechselt.":"Angemeldet. Dein Buch ist geladen.");return""}
   catch(e){return"Keine Verbindung. Bitte später noch einmal versuchen."}}
