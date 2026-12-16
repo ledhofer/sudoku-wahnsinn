@@ -93,7 +93,14 @@ h1 b{color:var(--accent2)}
 .tile[data-s=lock]{opacity:.42;filter:saturate(.6);cursor:not-allowed}
 .tile[data-s=lock]:hover{translate:none}
 @media(hover:none){.tile:hover{background:linear-gradient(140deg,var(--tb) 35%,color-mix(in srgb,var(--a) 45%,var(--tb)))}}
-.tile[data-s=done]{box-shadow:inset 0 0 0 2px var(--a)}
+.tile[data-s=done]{overflow:hidden;cursor:default;border-color:var(--a);
+  background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--tb) 14%,transparent) 7px 9px),linear-gradient(140deg,var(--a),color-mix(in srgb,var(--a) 78%,var(--tb)));
+  color:var(--tb)}
+.tile[data-s=done] .st{color:var(--tb)}
+.tile[data-s=done]::after{content:"";position:absolute;top:0;right:0;width:40%;aspect-ratio:1;background:var(--tb);clip-path:polygon(0 0,100% 0,100% 100%)}
+.tile[data-s=done] .ck{position:absolute;top:6%;right:6%;width:17%;height:17%;z-index:1;color:var(--a)}
+.tile[data-s=done]:hover{translate:none}
+
 .tile.cur{outline:2px solid var(--fg);outline-offset:3px;animation:cur 1.4s ease-in-out infinite}
 @keyframes cur{50%{outline-offset:6px;box-shadow:0 0 26px var(--a)}}
 #grid[data-f="0"] .tile:not([data-d="0"]),#grid[data-f="1"] .tile:not([data-d="1"]),#grid[data-f="2"] .tile:not([data-d="2"]),
@@ -446,6 +453,7 @@ const pg=n=>S.pages[n]||(S.pages[n]={v:"0".repeat(81),t:0,e:0});
 const isDone=n=>!!(S.pages[n]&&S.pages[n].done);
 function frontier(){for(let n=1;n<=N;n++)if(!isDone(n))return n;return N}
 const unlocked=n=>n>=1&&n<=N&&(isDone(n)||n<frontier()+OPEN_AHEAD);
+const canOpen=n=>unlocked(n)&&!isDone(n),adj=(n,d)=>{for(let i=n+d;i>=1&&i<=N;i+=d)if(canOpen(i))return i;return 0};
 
 /* ---------- Welten: 12 Welten × 25 Farbvarianten = 300 einzigartige Seiten ---------- */
 const FONTS={sans:'"Bahnschrift","DIN Alternate","Avenir Next Condensed","Segoe UI",system-ui,sans-serif',serif:'"Palatino Linotype","Book Antiqua",Georgia,serif',
@@ -492,13 +500,14 @@ const note=k=>262*Math.pow(2,SCALE[Math.min(k,SCALE.length-1)]/12);
 
 /* ---------- Buch-Ansicht ---------- */
 const LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const CHECK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
 function showBook(){stopTimer();document.body.dataset.view="book";const fr=frontier(),done=[0,0,0];let stars=0,solved=0;
   applyTheme(themeOf(fr));document.body.style.setProperty("--heat",0);
   let html="";
   for(let n=1;n<=N;n++){const d=BOOK[n-1][2],T=themeOf(n),p=S.pages[n],dn=isDone(n),s=dn?"done":unlocked(n)?"open":"lock";
     if(dn){solved++;done[d]++;stars+=p.stars||1}
-    html+=`<button class="tile${n===fr&&!dn?" cur":""}" data-n="${n}" data-d="${d}" data-s="${s}" style="--a:${T.vars.accent};--a2:${T.vars.accent2};--tb:${T.vars.bg};--tf:${T.vars.fg}" title="Seite ${n} · ${DIFF[d]} · ${T.W.name}" aria-label="Seite ${n}, ${DIFF[d]}, ${s==="lock"?"gesperrt":s==="done"?"gelöst":"offen"}">`
-      +`<b>${n}</b>${dn?`<span class="st">${"★".repeat(p.stars||1)}</span>`:s==="lock"?LOCK:`<span class="dots">${"<i></i>".repeat(d+1)}</span>`}</button>`}
+    html+=`<button class="tile${n===fr&&!dn?" cur":""}" data-n="${n}" data-d="${d}" data-s="${s}" style="--a:${T.vars.accent};--a2:${T.vars.accent2};--tb:${T.vars.bg};--tf:${T.vars.fg}" title="Seite ${n} · ${DIFF[d]} · ${T.W.name}${dn?" · abgeschlossen":""}" aria-label="Seite ${n}, ${DIFF[d]}, ${s==="lock"?"gesperrt":s==="done"?"abgeschlossen":"offen"}">`
+      +`<b>${n}</b>${dn?CHECK+`<span class="st">${"★".repeat(p.stars||1)}</span>`:s==="lock"?LOCK:`<span class="dots">${"<i></i>".repeat(d+1)}</span>`}</button>`}
   $("grid").innerHTML=html;
   $("pSolved").textContent=solved;document.body.style.setProperty("--prog",solved/N);
   $("split").innerHTML=DIFF.map((x,d)=>`<span>${x} <b>${done[d]}</b>/100</span>`).join("")+`<span>Sterne <b>${stars}</b>/${N*3}</span>`;
@@ -512,6 +521,7 @@ function showBook(){stopTimer();document.body.dataset.view="book";const fr=front
   syncLabel();$("warn").hidden=canSave;
   scrollTo(0,0)}
 $("grid").onclick=e=>{const t=e.target.closest(".tile");if(!t)return;const n=+t.dataset.n;
+  if(isDone(n)){const p=S.pages[n]||{},z=p.bt||p.t;fxClass(t,"shakeT",300);toast("Seite "+n+" ist abgeschlossen · "+"★".repeat(p.stars||1)+(z?" · "+fmt(z):""));return}
   if(unlocked(n))go(n);else{fxClass(t,"shakeT",300);tone(110,.15,.1,0,"sawtooth")}};
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("grid").dataset.f=b.dataset.f;
   document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on",x===b))};
@@ -529,9 +539,21 @@ const refresh=()=>{if(document.body.dataset.view==="page"){$("eLabel").textConte
 let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
 $("dlgBox").addEventListener("keydown",e=>e.stopPropagation());
 $("dlgBox").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(k==="snd")S.snd=e.target.checked;else S.set[k]=e.target.checked;save();applySet();tone(523,.08)});
+function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
+  dlg(`<div class="ohead"><h3>Hallo ${esc(S.name||"Gast")}</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+   <p>Rätselheft zuhause vergessen? Oder einfach Lust, dich mit deinen Freunden zu messen? Das ist dein Sudoku-Buch für unterwegs. 300 Seiten, und keine sieht aus wie die andere.</p>
+   <div class="card help">`
+   +h("Das Buch","Immer die nächsten drei Seiten sind offen. Leicht, Mittel und Schwer kommen bunt gemischt.")
+   +h("Wie im Heft","Fehler findest du selbst. „Prüfen“ und „Tipp“ helfen, kosten aber Sterne.")
+   +h("Tagesseite","Jeden Tag ein Sudoku, für alle dasselbe. Der erste Versuch zählt.")
+   +h("Freunde","Codes tauschen und in der Rangliste sehen, wer schneller war.")
+   +h("Speichern","Geht von selbst. Mit deinem Code spielst du auf jedem Gerät weiter.")
+   +`</div><div class="row"><button class="cta" id="cl">Los geht's</button></div>`);
+  S.intro=1;save();$("cl").onclick=$("clx").onclick=closeDlg;$("cl").focus({preventScroll:true});$("dlgBox").scrollTop=0}
+const maybeIntro=()=>{if(S.name&&!S.intro&&location.hash!=="#/buch"&&document.body.dataset.view==="book"&&!$("dlg").classList.contains("on"))introDlg()};
 function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede eine eigene Welt. Dein Fortschritt wird automatisch gespeichert und online gesichert (nur der Spielstand, nicht dein Name). Du bekommst gleich einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p>
   <input id="nm" maxlength="20" placeholder="Dein Name" value="${esc(S.name)}"><div class="row"><button class="cta" id="nmOk">Los geht's</button><button id="nmCode">${FIREBASE?"Ich habe schon gespielt: anmelden":"Ich habe schon einen Code"}</button></div>`);
-  const ok=async()=>{S.name=$("nm").value.trim()||"Gast";save();closeDlg();showBook();if(!FIREBASE)autoCode()};
+  const ok=async()=>{S.name=$("nm").value.trim()||"Gast";save();closeDlg();showBook();if(!FIREBASE)autoCode();maybeIntro()};
   $("nmOk").onclick=ok;$("nm").onkeydown=e=>{if(e.key==="Enter")ok()};$("nmCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;syncDlg()};$("nm").focus()}
 function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</small></span><input type="checkbox" data-k="${k}" ${(k==="snd"?S.snd:S.set[k])?"checked":""}></label>`;
   const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
@@ -545,6 +567,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
    +`</div><p class="sect">Dein Buch</p><div class="card">
      <label class="opt"><span>Name</span><input type="text" id="nm" maxlength="20" value="${esc(S.name)}"></label>
      ${document.body.dataset.view==="page"?'<div class="opt"><span>Diese Seite neu starten<small>Ziffern, Notizen und Zeit dieser Seite zurücksetzen.</small></span><button id="oRestart">Neu starten</button></div>':""}
+     <div class="opt"><span>Einführung<small>Die kurze Erklärung vom Anfang noch einmal lesen.</small></span><button id="oIntro">Ansehen</button></div>
      <div class="opt"><span>Sichern und Geräte<small>${linked()?"Dein Fortschritt wird online gesichert.":"Noch nicht gesichert."}</small></span><button id="oSync">${linked()?"Code anzeigen":"Einrichten"}</button></div>
      <div class="opt"><span>Fortschritt löschen<small>Alle Seiten, Sterne und Zeiten.</small></span><button id="rs" class="danger">Löschen</button></div>
    </div><p class="sect">So funktioniert's</p><div class="card help">`
@@ -556,7 +579,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
    +h("Sterne","Drei ohne Hilfe, zwei bei höchstens zwei Hilfen, sonst einer.")
    +`</div><div class="row"><button class="cta" id="cl">Fertig</button></div>`);
   const done=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh()};
-  $("cl").onclick=done;$("clx").onclick=done;if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
+  $("cl").onclick=done;$("clx").onclick=done;$("oIntro").onclick=()=>{done();introDlg()};if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
   $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten, Sterne und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
     S.pages={};S.daily={};save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
 
@@ -778,7 +801,7 @@ function startBoard(pz,sol){SOL=sol;const fin=P.done&&!P.v;
   render();startTimer();scrollTo(0,0)}
 function openPage(n){daily="";cur=n;P=pg(n);S.last=n;save();applyTheme(themeOf(n));
   $("pNo").textContent=`Seite ${n}`;$("pDiff").textContent=DIFF[BOOK[n-1][2]];$("pWorld").textContent=TH.W.name;
-  $("prev").disabled=!unlocked(n-1)&&!preview;$("next").disabled=!unlocked(n+1)&&!preview;
+  $("prev").disabled=preview?n<=1:!adj(n,-1);$("next").disabled=preview?n>=N:!adj(n,1);
   startBoard(BOOK[n-1][0],BOOK[n-1][1])}
 function openDaily(){const k=today(),D=dayPuzzle(k);daily=k;cur=0;P=S.daily[k]||(S.daily[k]={v:"0".repeat(81),t:0,e:0});applyTheme(themeOf(D.theme));
   $("pNo").textContent="Tagesseite";$("pDiff").textContent=DIFF[D.d];$("pWorld").textContent=dayLabel(k)+" · "+TH.W.name;
@@ -852,7 +875,7 @@ function nextOpen(){for(let n=cur+1;n<=N;n++)if(!isDone(n)&&unlocked(n))return n
 $("winNext").onclick=()=>{$("win").classList.remove("on");go(nextOpen())};
 $("winBook").onclick=()=>{$("win").classList.remove("on");go(0)};
 $("winRank").onclick=()=>{const t=daily?"day":"book";$("win").classList.remove("on");go(0);setTimeout(()=>friendsDlg(t),700)};
-$("back").onclick=()=>go(0);$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("back").onclick=()=>go(0);$("prev").onclick=()=>go(preview?cur-1:adj(cur,-1));$("next").onclick=()=>go(preview?cur+1:adj(cur,1));
 function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){S.nh=(S.nh||0)+1;save();toast("Notizen an: Ziffern werden jetzt klein als Merkhilfe eingetragen.")}}
 $("tNotes").onclick=toggleNotes;
 $("optLink").onclick=optDlg;$("gear").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
@@ -864,19 +887,19 @@ function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||loc
 function stopTimer(){clearInterval(timer);timer=0;if(P)save()}
 
 /* ---------- Navigation: Umblättern ---------- */
-function go(n){if(n&&n!=="d"&&!unlocked(n)&&!preview)return;tone(180,.18,.06,0,"triangle");
+function go(n){if(n&&n!=="d"&&!canOpen(n)&&!preview)return;tone(180,.18,.06,0,"triangle");
   fxClass($("view"),"flip",520);setTimeout(()=>{const h=n==="d"?"#/heute":n?(preview?"#/vorschau/":"#/seite/")+n:"#/";
     if(location.hash!==h)history.pushState(null,"",h);route()},255)}
 function route(){$("win").classList.remove("on");const cm=location.hash.match(/^#\/code\/([A-Za-z0-9-]+)(?:\/(.+))?/);
   if(cm){history.replaceState(null,"",location.pathname+"#/");
     let nm="";try{nm=decodeURIComponent(cm[2]||"").slice(0,20)}catch(e){}showBook();
-    if(normCode(cm[1])!==S.code)loginCode(cm[1],nm).then(r=>{if(r){toast(r);if(!S.name)askName()}});return}
+    if(normCode(cm[1])!==S.code)loginCode(cm[1],nm).then(r=>{if(r){toast(r);if(!S.name)askName()}else maybeIntro()});return}
   const fm=location.hash.match(/^#\/freund\/([A-Za-z0-9-]+)/);
   if(fm){history.replaceState(null,"",location.pathname+"#/");showBook();
     addFriend(fm[1]).then(r=>{toast(r.msg);if(r.ok&&!$("dlg").classList.contains("on"))friendsDlg("book")});return}
   if(location.hash==="#/heute"){preview=false;openDaily();return}
   const m=location.hash.match(/^#\/(seite|vorschau)\/(\d+)/);preview=!!m&&m[1]==="vorschau";
-  const n=m?+m[2]:0;if(n>=1&&n<=N&&(preview||unlocked(n)))openPage(n);else showBook()}
+  const n=m?+m[2]:0;if(n>=1&&n<=N&&(preview||canOpen(n)))openPage(n);else showBook()}
 addEventListener("popstate",route);addEventListener("hashchange",route);
 addEventListener("keydown",e=>{if(document.body.dataset.view!=="page"||$("dlg").classList.contains("on")||$("cfm").classList.contains("on"))return;
   if(e.key>="1"&&e.key<="9")input(+e.key);
@@ -979,6 +1002,7 @@ route();requestAnimationFrame(loop);sync();fbInit();if(S.name&&!FIREBASE)autoCod
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(!S.name&&!S.code&&document.body.dataset.view==="book"&&location.hash!=="#/buch"&&!/^#\/code\//.test(START))askName();
+else if(!/^#\/(code|freund)\//.test(START))maybeIntro();
 </script>
 </body>
 </html>
