@@ -77,7 +77,6 @@ h1 b{color:var(--accent2)}
 .rank em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
 .rank .x2{width:30px;height:30px;border-radius:50%;padding:0;font-size:12px;opacity:.55}
 .addRow{display:flex;gap:8px}.addRow input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em;font-family:Consolas,Menlo,monospace}.addRow button{padding:0 18px;flex:none}
-#winFr{font-size:15px;max-width:92vw;line-height:1.5}#winFr:empty{display:none}
 .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s;box-shadow:0 0 12px var(--accent2)}
 
@@ -237,19 +236,38 @@ aside .meter i{width:calc(100%*var(--heat))}
 .ovl{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;
   background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(6px);text-align:center}
 .ovl.on{display:flex}
-#win h3{font-size:min(15vw,150px);letter-spacing:.06em;font-weight:900;color:var(--accent);line-height:1;
-  text-shadow:0 0 40px var(--accent),5px 5px 0 var(--accent2);animation:win-in .9s cubic-bezier(.2,1.6,.3,1)}
-body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accent2) 60%,transparent)}
-@keyframes win-in{0%{scale:6;opacity:0;rotate:-12deg}100%{scale:1}}
+#win h3{font-size:22px;letter-spacing:.34em;margin:0 0 0 .34em;font-weight:900;color:var(--accent);line-height:1}
 .stars{font-size:56px;letter-spacing:10px;color:var(--line2);line-height:1}
 .stars span{display:inline-block;opacity:.25}
 .stars span.on{color:var(--accent2);opacity:1;animation:star .6s cubic-bezier(.2,1.8,.4,1) both;text-shadow:0 0 24px var(--accent2)}
 .stars span:nth-child(2){animation-delay:.25s}.stars span:nth-child(3){animation-delay:.5s}
 @keyframes star{0%{scale:0;rotate:-180deg}100%{scale:1}}
-#winsub{font-size:16px;letter-spacing:.16em;text-transform:uppercase}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .row button{padding:11px 18px}
-#win{z-index:65;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:none}
+/* Gelöst-Karte: am Handy von unten über dem Ziffernblock, sonst über der Seitenleiste. Das Brett bleibt frei. */
+#win{z-index:65;justify-content:flex-end;padding:0;background:linear-gradient(transparent 50%,color-mix(in srgb,var(--bg) 70%,transparent));backdrop-filter:none}
+#win.side{background:color-mix(in srgb,var(--bg) 25%,transparent)}
+#winBox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:min(100%,560px);
+  padding:22px 18px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;border:1px solid var(--line2);border-bottom:0;
+  background:color-mix(in srgb,var(--bg) 93%,var(--accent));box-shadow:0 -20px 50px rgba(0,0,0,.34),0 -4px 12px rgba(0,0,0,.18);
+  animation:sheet-in .55s cubic-bezier(.2,1.1,.3,1)}
+#win.side #winBox{position:fixed;padding:26px 20px 20px;border-radius:26px;border-bottom:1px solid var(--line2);max-height:calc(100vh - 16px);overflow:auto;
+  box-shadow:0 26px 60px rgba(0,0,0,.38),0 6px 16px rgba(0,0,0,.22);animation:box-in .5s cubic-bezier(.2,1.2,.4,1)}
+@keyframes sheet-in{0%{translate:0 100%}}@keyframes box-in{0%{opacity:0;translate:0 40px}}
+.wTime{font-size:76px;font-weight:900;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;margin-top:6px;
+  text-shadow:3px 4px 0 color-mix(in srgb,var(--accent2) 55%,transparent)}
+.wChips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.wChips span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:99px;border:1px solid var(--line2)}
+.wChips span.hot{border-color:var(--accent2);color:var(--accent2)}
+#winBox .row{flex-wrap:wrap;width:100%;margin-top:18px}
+#winBox .row button{padding:13px 8px;flex:1 1 0}
+#winBox #winNext{flex:1 1 100%;padding:16px}
+/* Wenig Platz unter dem Brett: Karte enger, Knöpfe in einer Zeile */
+#win.tight #winBox{padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#win.tight .wTime{font-size:52px;margin-top:2px}#win.tight .wChips{margin-top:8px}
+#win.tight .row{margin-top:10px;gap:8px}#win.tight .row button{font-size:14px;padding:12px 4px}
+#win.tight #winNext{padding:13px 6px;font-size:16px}
+#win.tight:not(.side) .row{flex-wrap:nowrap}#win.tight:not(.side) #winNext{flex:2 1 0}
 #dlg{z-index:70}
 #dlgBox{max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
 #dlgBox>*{flex:none}
@@ -490,8 +508,8 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
 </div>
 <div id="flash"></div>
 <div id="toast"></div>
-<div id="win" class="ovl"><h3 id="winT">GELÖST</h3><div class="stars" id="winStars"></div><p id="winsub"></p><p id="winFr"></p>
-  <div class="row"><button class="cta" id="winNext">Umblättern ›</button><button id="winRank">Rangliste</button><button id="winBook">Zum Buch</button></div></div>
+<div id="win" class="ovl"><div id="winBox"><h3 id="winT">GELÖST</h3><div class="wTime" id="winTime"></div><div class="wChips" id="winChips"></div>
+  <div class="row"><button class="cta" id="winNext">Umblättern ›</button><button id="winRank">Rangliste</button><button id="winBook">Zum Buch</button></div></div></div>
 <div id="dlg" class="ovl"><div id="dlgBox"></div></div>
 <div id="cfm" class="ovl"><div id="cfmBox"></div></div>
 <canvas id="fx"></canvas>
@@ -1058,12 +1076,15 @@ function win(){if(P.done&&!P.v)return;stopTimer();const st=P.e===0?3:P.e<=2?2:1,
   const all=!daily&&frontier()===N&&isDone(N);
   if(daily)for(const k of Object.keys(S.daily).sort().slice(0,-60))delete S.daily[k];
   $("winT").textContent=all&&first?"BUCH GELÖST":"GELÖST";
-  $("winStars").innerHTML='<span class="on">✓</span>';
-  const sk=daily?streak():0;
-  $("winsub").textContent=(daily?"Tagesrätsel "+dayLabel(daily):"Seite "+cur)+` · Zeit ${fmt(P.t)} · ${S.set.check?"Fehler":"Hinweise"} ${P.e}`+(daily?" · Serie "+sk+(sk===1?" Tag":" Tage"):"");
-  $("winFr").textContent=friendLine();
+  const sk=daily?streak():0,hw=S.set.check?"Fehler":"Hinweis";$("winTime").textContent=fmt(P.t);
+  $("winChips").innerHTML=`<span>${daily?"Tagesrätsel "+dayLabel(daily):"Seite "+cur+" · "+DIFF[BOOK[cur-1][2]]}</span>`+(P.e?`<span>${P.e} ${hw}${P.e>1&&!S.set.check?"e":""}</span>`:`<span class="hot">Ohne ${hw}</span>`)+(daily?`<span>Serie ${sk} ${sk===1?"Tag":"Tage"}</span>`:"");
   const nx=daily?0:nextOpen();$("winNext").style.display=nx?"":"none";$("winRank").style.display=daily||activeFriends().length?"":"none";
-  setTimeout(()=>{if(document.body.dataset.view!=="page"||cur!==at||daily!==dk)return;$("win").classList.add("on");render()},big?2000:600)}
+  setTimeout(()=>{if(document.body.dataset.view!=="page"||cur!==at||daily!==dk)return;$("win").classList.add("on");render();placeWin()},big?2000:600)}
+function placeWin(){const w=$("win"),b=$("winBox"),r=document.querySelector("aside").getBoundingClientRect(),q=$("board").getBoundingClientRect(),side=r.width>0&&r.left>q.left+q.width*.6;
+  const H=innerHeight,mh=Math.min(r.height,H-16);w.classList.toggle("side",side);w.classList.remove("tight");b.style.cssText="";
+  if(side){b.style.left=r.left+"px";b.style.width=r.width+"px"}if(side?b.offsetHeight>mh:H-b.offsetHeight<q.bottom+4)w.classList.add("tight");if(!side)return;
+  b.style.minHeight=mh+"px";b.style.top=Math.max(8,Math.min(r.top,H-8-Math.max(mh,b.offsetHeight)))+"px"}
+addEventListener("resize",()=>{if($("win").classList.contains("on"))placeWin()});
 /* Jede Welt schließt anders ab. Der Hintergrund dreht über FE auf, hier kommt das Brett dazu. */
 const an=(el,kf,delay,duration,easing)=>{if(el&&el.animate)el.animate(kf,{delay,duration,easing:easing||"ease-out"})};
 const dig=i=>cells[i].firstElementChild,rowOf=i=>i/9|0,colOf=i=>i%9,ctr=i=>Math.hypot((i/9|0)-4,i%9-4);
