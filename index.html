@@ -97,13 +97,11 @@ h1 b{color:var(--accent2)}
 .tile[data-s=lock]{opacity:.42;filter:saturate(.6);cursor:not-allowed}
 .tile[data-s=lock]:hover{translate:none}
 @media(hover:none){.tile:hover{background:linear-gradient(140deg,var(--tb) 35%,color-mix(in srgb,var(--a) 45%,var(--tb)))}}
-.tile[data-s=done]{overflow:hidden;border-color:var(--a);
-  background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--tb) 14%,transparent) 7px 9px),linear-gradient(140deg,var(--a),color-mix(in srgb,var(--a) 78%,var(--tb)));
-  color:var(--tb)}
-.tile[data-s=done] .st{color:var(--tb)}
-.tile[data-s=done]::after{content:"";position:absolute;top:0;right:0;width:40%;aspect-ratio:1;background:var(--tb);clip-path:polygon(0 0,100% 0,100% 100%)}
-.tile[data-s=done] .ck{position:absolute;top:6%;right:6%;width:17%;height:17%;z-index:1;color:var(--a)}
-.tile[data-s=done]:hover{translate:none}
+.tile[data-s=done]{border-color:var(--a);background:var(--a);color:var(--tb);box-shadow:0 0 16px color-mix(in srgb,var(--a) 50%,transparent)}
+.tile[data-s=done] b{position:absolute;left:9%;top:8%;font-size:12px;opacity:.85}
+.tile[data-s=done] .ck{width:54%;height:auto;color:var(--tb)}
+@media(hover:hover){.tile[data-s=done]:hover{background:color-mix(in srgb,var(--a) 86%,#fff);border-color:var(--a)}}
+@media(hover:none){.tile[data-s=done]:hover{background:var(--a)}}
 
 .tile.cur{outline:2px solid var(--fg);outline-offset:3px;animation:cur 1.4s ease-in-out infinite}
 @keyframes cur{50%{outline-offset:6px;box-shadow:0 0 26px var(--a)}}
@@ -273,6 +271,41 @@ body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accen
 body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitching #view,body.calm .disk,body.calm .tile{animation:none!important}
 #dlgBox{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:26px;width:min(520px,94vw);display:flex;flex-direction:column;gap:14px;text-align:left}
 #dlgBox h3{font-size:22px}
+#dlgBox.wide{width:min(1000px,94vw)}
+.sd{--easy:#33a8a0;--mid:#c98f1e;--hard:#d9508f;display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.sc{border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--accent) 5%,transparent);padding:16px;min-width:0}
+.sc h4{margin:0 0 12px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.s-hero{grid-column:span 5;display:flex;gap:18px;align-items:center}
+.s-ring{position:relative;width:150px;flex:none}.s-ring svg{display:block;width:100%;rotate:-90deg}
+.s-ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.s-ring strong{font-size:46px;line-height:1;text-shadow:0 0 22px color-mix(in srgb,var(--accent) 55%,transparent)}.s-ring span{font-size:12px;color:var(--dim);margin-top:4px}
+.s-hero>div:last-child strong{display:block;font-size:19px;margin-bottom:6px}.s-hero p{margin:0 0 12px;color:var(--dim);font-size:13.5px;line-height:1.45}
+.s-kpis{grid-column:span 7;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.s-kpi small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.s-kpi strong{display:block;font-size:30px;line-height:1.1;margin:8px 0 4px;white-space:nowrap}.s-kpi strong u{text-decoration:none;font-size:14px;color:var(--dim);margin-left:3px}
+.s-kpi span{font-size:12px;color:var(--dim);line-height:1.35;display:block}
+.s-kpi.flame strong{color:var(--accent2);text-shadow:0 0 18px color-mix(in srgb,var(--accent2) 55%,transparent)}
+.s-half{grid-column:span 6}.s-akt{grid-column:span 7}.s-best{grid-column:span 5}
+.s-row{display:grid;grid-template-columns:86px 1fr 140px;gap:12px;align-items:center;margin:12px 0;font-size:13.5px}
+.s-row>span{white-space:nowrap}.s-row em{font-style:normal;color:var(--dim);text-align:right;font-size:12.5px;white-space:nowrap}.s-row em b{color:var(--fg)}
+.s-bar{height:14px;border-radius:4px;background:color-mix(in srgb,var(--fg) 10%,transparent);position:relative}.s-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.s-key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.s-note{font-size:12px;color:var(--dim);margin:12px 0 0}
+.s-wg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.s-w{border-radius:11px;padding:8px 9px;border:1px solid color-mix(in srgb,var(--a) 45%,transparent);background:var(--tb);color:var(--tf);font-size:11.5px;min-width:0}
+.s-w b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-w span{opacity:.75;font-size:11px}
+.s-w div{height:5px;border-radius:3px;background:color-mix(in srgb,var(--tf) 16%,transparent);margin-top:6px}.s-w div i{display:block;height:100%;border-radius:3px;background:var(--a)}
+.s-heat{display:grid;grid-template-columns:auto repeat(7,1fr);gap:5px;align-items:center}
+.s-heat small{font-size:10.5px;color:var(--dim)}.s-heat .hd{text-align:center}
+.s-hc{aspect-ratio:2.1;border-radius:5px;background:color-mix(in srgb,var(--fg) 9%,transparent)}.s-hc.today{outline:2px solid var(--fg);outline-offset:1px}
+.s-hc[data-v="1"]{background:color-mix(in srgb,var(--accent) 30%,transparent)}.s-hc[data-v="2"]{background:color-mix(in srgb,var(--accent) 52%,transparent)}
+.s-hc[data-v="3"]{background:color-mix(in srgb,var(--accent) 76%,transparent)}.s-hc[data-v="4"]{background:var(--accent)}
+.s-hc.fut{background:transparent;border:1px dashed var(--line)}
+.s-leg{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:11px;color:var(--dim);margin-top:12px}.s-leg i{width:16px;height:9px;border-radius:3px;display:inline-block}
+.s-list{margin:0;padding:0;list-style:none;font-size:13.5px}.s-list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.s-list li:first-child{border-top:0;padding-top:0}.s-list span{color:var(--dim)}.s-list b{white-space:nowrap}
+@media(max-width:860px){.s-hero,.s-kpis,.s-half,.s-akt,.s-best{grid-column:1/-1}.s-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.s-hero{flex-direction:column;text-align:center}.s-wg{grid-template-columns:repeat(3,1fr)}.s-row{grid-template-columns:78px 1fr;row-gap:4px}.s-row em{grid-column:1/-1;text-align:left}.s-kpi strong{font-size:26px}}
 #dlgBox p{font-size:15px;line-height:1.5;color:var(--dim)}
 #dlgBox input,#dlgBox textarea{background:transparent;border:1px solid var(--line2);border-radius:10px;padding:12px;width:100%;font-size:16px}
 #dlgBox textarea{height:84px;font-size:16px;font-family:Consolas,monospace;resize:none;word-break:break-all}
@@ -368,7 +401,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
   <section id="book">
     <header class="bhead">
       <div><p class="kicker" id="owner">Das Buch der 300</p><h1>Sudoku <b>Wahnsinn</b></h1></div>
-      <div class="who"><button id="syncBtn">Auf allen Geräten spielen</button><button id="frBtn">Freunde</button><button id="optBtn">Optionen</button></div>
+      <div class="who"><button id="syncBtn">Auf allen Geräten spielen</button><button id="frBtn">Freunde</button><button id="stBtn">Statistik</button><button id="optBtn">Optionen</button></div>
     </header>
     <div class="hero">
       <div class="prog">
@@ -385,7 +418,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
       <button data-f="" class="on">Alle</button><button data-f="open">Offen</button><button data-f="0">Leicht</button><button data-f="1">Mittel</button><button data-f="2">Schwer</button>
     </div>
     <div id="grid"></div>
-    <p class="legend">Jede Seite ist eine eigene Welt mit eigenen Farben und Effekten. Punkte zeigen die Stufe: ein Punkt Leicht, zwei Mittel, drei Schwer. Es sind immer die nächsten drei ungelösten Seiten offen, damit dich eine harte Seite nicht aufhält. Wie im Rätselheft sagt dir niemand, ob eine Ziffer stimmt. „Tipp“ kostet Sterne, „Prüfen“ nur, wenn es Fehler findet: drei Sterne ohne Hilfe, zwei bei höchstens zwei Hilfen.</p>
+    <p class="legend">Jede Seite ist eine eigene Welt mit eigenen Farben und Effekten. Punkte zeigen die Stufe: ein Punkt Leicht, zwei Mittel, drei Schwer. Es sind immer die nächsten drei ungelösten Seiten offen, damit dich eine harte Seite nicht aufhält. Wie im Rätselheft sagt dir niemand, ob eine Ziffer stimmt. „Tipp“ zählt als Hilfe, „Prüfen“ nur, wenn es Fehler findet. Wie viele Hilfen du gebraucht hast, siehst du, wenn du eine gelöste Seite öffnest.</p>
   </section>
 
   <section id="page">
@@ -512,10 +545,10 @@ function showBook(){stopTimer();document.body.dataset.view="book";const fr=front
   for(let n=1;n<=N;n++){const d=BOOK[n-1][2],T=themeOf(n),p=S.pages[n],dn=isDone(n),s=dn?"done":unlocked(n)?"open":"lock";
     if(dn){solved++;done[d]++;stars+=p.stars||1}
     html+=`<button class="tile${n===fr&&!dn?" cur":""}" data-n="${n}" data-d="${d}" data-s="${s}" style="--a:${T.vars.accent};--a2:${T.vars.accent2};--tb:${T.vars.bg};--tf:${T.vars.fg}" title="Seite ${n} · ${DIFF[d]} · ${T.W.name}${dn?" · abgeschlossen, zum Ansehen":""}" aria-label="Seite ${n}, ${DIFF[d]}, ${s==="lock"?"gesperrt":s==="done"?"abgeschlossen, ansehen":"offen"}">`
-      +`<b>${n}</b>${dn?CHECK+`<span class="st">${"★".repeat(p.stars||1)}</span>`:s==="lock"?LOCK:`<span class="dots">${"<i></i>".repeat(d+1)}</span>`}</button>`}
+      +`<b>${n}</b>${dn?CHECK:s==="lock"?LOCK:`<span class="dots">${"<i></i>".repeat(d+1)}</span>`}</button>`}
   $("grid").innerHTML=html;
   $("pSolved").textContent=solved;document.body.style.setProperty("--prog",solved/N);
-  $("split").innerHTML=DIFF.map((x,d)=>`<span>${x} <b>${done[d]}</b>/100</span>`).join("")+`<span>Sterne <b>${stars}</b>/${N*3}</span>`;
+  $("split").innerHTML=DIFF.map((x,d)=>`<span>${x} <b>${done[d]}</b>/100</span>`).join("");
   $("owner").textContent=S.name?`Das Buch der 300 · gehört ${S.name}`:"Das Buch der 300";
   const T=themeOf(fr),started=S.pages[fr]&&/[1-9]/.test(S.pages[fr].v||"");
   $("cont").firstChild.textContent=solved===N?"Alles gelöst":solved||started?"Weiterspielen":"Buch aufschlagen";
@@ -530,9 +563,9 @@ $("grid").onclick=e=>{const t=e.target.closest(".tile");if(!t)return;const n=+t.
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("grid").dataset.f=b.dataset.f;
   document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on",x===b))};
 $("cont").onclick=()=>go(frontier());
-$("syncBtn").onclick=()=>syncDlg();$("frBtn").onclick=()=>friendsDlg();$("dayBtn").onclick=()=>go("d");$("optBtn").onclick=optDlg;
+$("syncBtn").onclick=()=>syncDlg();$("frBtn").onclick=()=>friendsDlg();$("stBtn").onclick=()=>statsDlg();$("dayBtn").onclick=()=>go("d");$("optBtn").onclick=optDlg;
 
-function dlg(html){$("dlgBox").innerHTML=html;$("dlg").classList.add("on")}
+function dlg(html,wide){$("dlgBox").classList.toggle("wide",!!wide);$("dlgBox").innerHTML=html;$("dlgBox").scrollTop=0;$("dlg").classList.add("on")}
 const closeDlg=()=>$("dlg").classList.remove("on");
 function ask(title,text,okLabel,danger){return new Promise(res=>{const c=$("cfm");
   $("cfmBox").innerHTML=`<h3>${title}</h3><p>${text}</p><div class="row"><button id="cfNo">Abbrechen</button><button id="cfOk" class="${danger?"dangerBtn":"cta"}">${okLabel}</button></div>`;
@@ -548,13 +581,67 @@ function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
    <p>Rätselheft zuhause vergessen? Oder einfach Lust, dich mit deinen Freunden zu messen? Das ist dein Sudoku-Buch für unterwegs. 300 Seiten, und keine sieht aus wie die andere.</p>
    <div class="card help">`
    +h("Das Buch","Immer die nächsten drei Seiten sind offen. Leicht, Mittel und Schwer kommen bunt gemischt. Gelöste Seiten kannst du dir weiter ansehen.")
-   +h("Wie im Heft","Fehler findest du selbst. „Tipp“ kostet Sterne, „Prüfen“ nur, wenn es Fehler findet.")
+   +h("Wie im Heft","Fehler findest du selbst. „Tipp“ zählt als Hilfe, „Prüfen“ nur, wenn es Fehler findet.")
    +h("Tagesseite","Jeden Tag ein Sudoku, für alle dasselbe. Der erste Versuch zählt.")
    +h("Freunde","Codes tauschen und unter „Freunde“ in der Rangliste sehen, wer schneller war.")
    +h("Speichern","Geht von selbst. Mit deinem Code spielst du auf jedem Gerät weiter.")
    +`</div><div class="row"><button class="cta" id="cl">Los geht's</button></div>`);
   S.intro=1;save();$("cl").onclick=$("clx").onclick=closeDlg;$("cl").focus({preventScroll:true});$("dlgBox").scrollTop=0}
 const maybeIntro=()=>{if(S.name&&!S.intro&&location.hash!=="#/buch"&&document.body.dataset.view==="book"&&!$("dlg").classList.contains("on"))introDlg()};
+/* ---------- Statistik ---------- */
+let worldTotals=null;
+function statsDlg(){const dn=[],byD=[[],[],[]],byW={};let play=0;
+  if(!worldTotals){worldTotals={};for(let n=1;n<=N;n++){const w=themeOf(n).W.id;worldTotals[w]=(worldTotals[w]||0)+1}}
+  for(let n=1;n<=N;n++){const p=S.pages[n];if(!p)continue;play+=p.t||0;
+    if(p.done){const d=BOOK[n-1][2],o={n,d,bt:p.bt||p.t||0,e:p.e||0,u:p.u||0,w:themeOf(n).W.id};dn.push(o);byD[d].push(o);byW[o.w]=(byW[o.w]||0)+1}}
+  const dk=Object.keys(S.daily).sort(),dDone=dk.filter(k=>S.daily[k].done);for(const k of dk)play+=S.daily[k].t||0;
+  const solved=dn.length,pct=Math.round(solved/N*100),fr=frontier(),T=themeOf(fr),now=Date.now(),avg=a=>a.length?Math.round(a.reduce((x,o)=>x+o.bt,0)/a.length):0;
+  const clean=dn.filter(o=>!o.e).length,last14=dn.filter(o=>o.u&&now-o.u<14*864e5).length,weeks=last14?Math.ceil((N-solved)/(last14/2)):0;
+  // Serie und Rekord
+  const st=streak();let run=0,rec=0,prev=null;for(const k of dDone){const d=new Date(k+"T12:00:00");run=prev&&Math.round((d-prev)/864e5)===1?run+1:1;rec=Math.max(rec,run);prev=d}
+  rec=Math.max(rec,st,S.rec||0);if(rec!==S.rec){S.rec=rec;save()}
+  // Aktivität: Seiten je Tag, vier Wochen, Montag bis Sonntag
+  const cnt={};for(const o of dn)if(o.u){const k=fmtD(new Date(o.u));cnt[k]=(cnt[k]||0)+1}for(const k of dDone)cnt[k]=(cnt[k]||0)+1;
+  const t0=new Date();t0.setHours(12,0,0,0);const start=new Date(t0);start.setDate(start.getDate()-(t0.getDay()+6)%7-21);
+  const DN=["Mo","Di","Mi","Do","Fr","Sa","So"];let heat="<small></small>"+DN.map(d=>`<small class="hd">${d}</small>`).join("");
+  for(let w=0;w<4;w++){const ws=new Date(start);ws.setDate(ws.getDate()+w*7);heat+=`<small>${ws.getDate()}.${ws.getMonth()+1}.</small>`;
+    for(let d=0;d<7;d++){const x=new Date(ws);x.setDate(x.getDate()+d);const k=fmtD(x),v=cnt[k]||0,lab=DN[d]+", "+x.getDate()+"."+(x.getMonth()+1)+".";
+      heat+=x>t0?`<div class="s-hc fut" title="${lab}"></div>`:`<div class="s-hc${k===today()?" today":""}" data-v="${Math.min(v,4)}" title="${lab}: ${v} ${v===1?"Seite":"Seiten"} gelöst"></div>`}}
+  // Bestwerte und Freunde
+  const fast=dn.slice().sort((a,b)=>a.bt-b.bt)[0],slow=dn.slice().sort((a,b)=>b.bt-a.bt)[0],tk=today(),td=S.daily[tk]||{},fs=activeFriends().map(f=>FR[f]).filter(Boolean);
+  const myT=td.done?(td.r||[td.bt||td.t])[0]:0,dayRank=myT?1+fs.filter(p=>p.daily&&p.daily[tk]&&p.daily[tk][0]<myT).length:0,dayN=1+fs.filter(p=>p.daily&&p.daily[tk]).length;
+  const bookRank=1+fs.filter(p=>(p.solved||0)>solved).length;
+  const hrs=play>=3600?`${play/3600|0}:${String((play%3600)/60|0).padStart(2,"0")}<u>Std.</u>`:`${play/60|0}<u>Min.</u>`;
+  const row=(d,c)=>`<div class="s-row" title="${DIFF[d]}: ${byD[d].length} von 100 gelöst${byD[d].length?", Schnitt "+fmt(avg(byD[d])):""}"><span><i class="s-key" style="background:var(--${c})"></i>${DIFF[d]}</span><div class="s-bar"><i style="width:${byD[d].length}%;min-width:${byD[d].length?4:0}px;background:var(--${c})"></i></div><em><b>${byD[d].length}</b>/100${byD[d].length?" · ⌀ "+fmt(avg(byD[d])):""}</em></div>`;
+  const worlds=WORLDS.map((W,i)=>{const V=themeOf(i+1).vars,n=byW[W.id]||0,tot=worldTotals[W.id]||25;
+    return`<div class="s-w" title="${W.name}: ${n} von ${tot} Seiten gelöst" style="--a:${V.accent};--tb:${V.bg};--tf:${V.fg}"><b>${W.name}</b><span>${n} / ${tot}</span><div><i style="width:${n/tot*100}%"></i></div></div>`}).join("");
+  const li=(a,b)=>`<li><span>${a}</span><b>${b}</b></li>`;
+  dlg(`<div class="ohead"><h3>Statistik</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+  <div class="sd">
+   <div class="sc s-hero"><div class="s-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="11"/>
+     <circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(solved/N*326.73).toFixed(1)} 400" ${solved?"":'stroke-opacity="0"'}/></svg>
+     <div><strong>${solved}</strong><span>von ${N} Seiten</span></div></div>
+    <div><strong>${solved>=N?"Buch gelöst":(solved&&pct<1?"unter 1":pct)+" % vom Buch"}</strong>
+     <p>${solved>=N?"Alle Seiten sind abgehakt.":`Seite ${fr} ist dran: ${DIFF[BOOK[fr-1][2]]}, Welt „${T.W.name}“.`+(weeks?` In deinem Tempo der letzten zwei Wochen bist du in etwa ${weeks} ${weeks===1?"Woche":"Wochen"} durch.`:"")}</p>
+     ${solved>=N?"":'<button class="cta" id="stGo">Weiterspielen</button>'}</div></div>
+   <div class="s-kpis">
+    <div class="sc s-kpi flame"><small>Serie</small><strong>${st}<u>${st===1?"Tag":"Tage"}</u></strong><span>Tagesseite in Folge. Rekord: ${rec}</span></div>
+    <div class="sc s-kpi"><small>Ohne Hilfe</small><strong>${clean}<u>/${solved}</u></strong><span>${solved?Math.round(clean/solved*100)+" % der Seiten ganz ohne Hilfe":"noch keine Seite gelöst"}</span></div>
+    <div class="sc s-kpi"><small>⌀ je Seite</small><strong>${solved?fmt(avg(dn)):"–"}</strong><span>durchschnittliche Lösungszeit</span></div>
+    <div class="sc s-kpi"><small>Spielzeit</small><strong>${hrs}</strong><span>Buch und Tagesseiten zusammen</span></div>
+   </div>
+   <div class="sc s-half"><h4>Fortschritt je Stufe</h4>${row(0,"easy")}${row(1,"mid")}${row(2,"hard")}<p class="s-note">⌀ ist deine durchschnittliche Lösungszeit auf dieser Stufe.</p></div>
+   <div class="sc s-half"><h4>Welten · gelöste Seiten</h4><div class="s-wg">${worlds}</div></div>
+   <div class="sc s-akt"><h4>Aktivität · letzte 4 Wochen</h4><div class="s-heat">${heat}</div>
+    <div class="s-leg">weniger <i style="background:color-mix(in srgb,var(--fg) 9%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 52%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 76%,transparent)"></i><i style="background:var(--accent)"></i> mehr · gelöste Seiten pro Tag, umrandet ist heute</div></div>
+   <div class="sc s-best"><h4>Bestwerte und Freunde</h4><ul class="s-list">`
+    +li("Schnellste Seite",fast?`Seite ${fast.n} · ${fmt(fast.bt)}`:"–")+li("Längste Seite",slow?`Seite ${slow.n} · ${fmt(slow.bt)}`:"–")
+    +li("Tagesseite heute",myT?fmt(myT)+(dayN>1?` · Platz ${dayRank} von ${dayN}`:""):"noch offen")
+    +li("Tagesseiten gelöst",dDone.length+(dk.length?" in den letzten 60 Tagen":""))
+    +(fs.length?li("Im Buch unter Freunden",`Platz ${bookRank} von ${fs.length+1}`):li("Freunde","noch keine"))
+    +`</ul></div>
+  </div>`,true);
+  $("clx").onclick=closeDlg;if($("stGo"))$("stGo").onclick=()=>{closeDlg();go(fr)}}
 function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede eine eigene Welt. Dein Fortschritt wird automatisch gespeichert und online gesichert. Du bekommst gleich einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p>
   <input id="nm" maxlength="20" placeholder="Dein Name" value="${esc(S.name)}"><div class="row"><button class="cta" id="nmOk">Los geht's</button><button id="nmCode">${FIREBASE?"Ich habe schon gespielt: anmelden":"Ich habe schon einen Code"}</button></div>`);
   const ok=async()=>{S.name=$("nm").value.trim()||"Gast";save();closeDlg();showBook();maybeIntro();if(!FIREBASE)await autoCode();await pendingFriend();lastPub="";queueSync(300)};
@@ -573,18 +660,18 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
      ${document.body.dataset.view==="page"&&!document.body.classList.contains("viewing")?'<div class="opt"><span>Diese Seite neu starten<small>Ziffern, Notizen und Zeit dieser Seite zurücksetzen.</small></span><button id="oRestart">Neu starten</button></div>':""}
      <div class="opt"><span>Einführung<small>Die kurze Erklärung vom Anfang noch einmal lesen.</small></span><button id="oIntro">Ansehen</button></div>
      <div class="opt"><span>Sichern und Geräte<small>${linked()?"Dein Fortschritt wird online gesichert.":"Noch nicht gesichert."}</small></span><button id="oSync">${linked()?"Code anzeigen":"Einrichten"}</button></div>
-     <div class="opt"><span>Fortschritt löschen<small>Alle Seiten, Sterne und Zeiten.</small></span><button id="rs" class="danger">Löschen</button></div>
+     <div class="opt"><span>Fortschritt löschen<small>Alle Seiten und Zeiten.</small></span><button id="rs" class="danger">Löschen</button></div>
    </div><p class="sect">So funktioniert's</p><div class="card help">`
    +h("Notizen","Merkzettel im Feld. Ist „Notizen“ an, schreibst du Ziffern klein als Möglichkeiten hinein, statt sie fest einzutragen. Wie mit Bleistift im Rätselheft.")
    +h("Radieren","Leert das markierte Feld. Dieselbe Ziffer noch einmal tippen löscht sie auch.")
    +h("Zurück","Nimmt den letzten Schritt zurück, beliebig oft.")
    +h("Prüfen","Markiert alle falschen Felder. Zählt nur als Hilfe, wenn es Fehler findet. Ist alles richtig, kostet es nichts.")
    +h("Tipp","Trägt im markierten Feld die richtige Ziffer ein. Zählt als Hilfe.")
-   +h("Sterne","Drei ohne Hilfe, zwei bei höchstens zwei Hilfen, sonst einer.")
+   +h("Hilfen","Werden je Seite gezählt. Du siehst sie zusammen mit der Zeit, wenn du eine gelöste Seite öffnest, und in der Statistik.")
    +`</div><div class="row"><button class="cta" id="cl">Fertig</button></div>`);
   const done=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh();queueSync(300)};
   $("cl").onclick=done;$("clx").onclick=done;$("oIntro").onclick=()=>{done();introDlg()};if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
-  $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten, Sterne und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
+  $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
     S.pages={};S.daily={};S.rz=Date.now();save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
 
 /* ---------- Anmeldung per Code: derselbe Spielstand auf allen Geräten ---------- */
@@ -714,7 +801,7 @@ async function addFriend(raw){const f=normCode(raw);if(f.length!==8)return{msg:"
   catch(e){return{msg:"Keine Verbindung. Bitte später noch einmal versuchen."}}}
 function friendLine(){const out=[];for(const f of activeFriends()){const p=FR[f];if(!p)continue;
     if(daily){const r=p.daily&&p.daily[daily];if(r)out.push((p.name||"Freund")+" "+fmt(r[0]))}
-    else{const r=p.pages&&p.pages[cur];if(r)out.push((p.name||"Freund")+" "+fmt(r[1]||0)+" "+"★".repeat(r[0]||1))}}
+    else{const r=p.pages&&p.pages[cur];if(r)out.push((p.name||"Freund")+" "+fmt(r[1]||0))}}
   return out.length?"Deine Freunde: "+out.slice(0,5).join(" · "):""}
 async function friendsDlg(tab){if(tab)frTab=tab;
   dlg(`<div class="ohead"><h3>Freunde</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div><p id="frInfo">Lade …</p>`);$("clx").onclick=closeDlg;
@@ -853,7 +940,7 @@ function render(popAt){const sr=sel/9|0,sc=sel%9,sv=val[sel],cnt=Array(10).fill(
   $("errs").textContent=P.e;$("time").textContent=fmt(P.t);$("tNotes").classList.toggle("on",notesMode);$("tUndo").disabled=!undo.length;showFlow();
   const db=$("doneBox"),ok=solved();db.style.display=(ok&&P.done)||(full()&&!ok)?"block":"none";
   const view=ok&&!!P.done&&!daily;document.body.classList.toggle("viewing",view);
-  if(ok&&P.done){const fl=friendLine();db.innerHTML=`<b>${"★".repeat(P.stars||1)}</b>Gelöst · Bestzeit ${fmt(P.bt||P.t)}${view?"<small>Abgeschlossen. Diese Seite ist nur noch zum Ansehen.</small>":""}${fl?"<small>"+esc(fl)+"</small>":""}`}
+  if(ok&&P.done){const fl=friendLine();db.innerHTML=`<b>✓</b>Gelöst in ${fmt(P.bt||P.t)} · ${P.e?P.e+(S.set.check?" Fehler":P.e===1?" Hilfe":" Hilfen"):"ohne Hilfe"}${view?"<small>Abgeschlossen. Diese Seite ist nur noch zum Ansehen.</small>":""}${fl?"<small>"+esc(fl)+"</small>":""}`}
   else if(full())db.innerHTML=`Alles ausgefüllt, aber noch nicht richtig.<br><button id="showWrong">Fehler zeigen</button>`}
 $("doneBox").onclick=e=>{if(e.target.id==="showWrong")check()};
 function showFlow(){$("combo").textContent="×"+flow;document.body.style.setProperty("--heat",Math.min(flow/12,1))}
@@ -898,7 +985,7 @@ function win(){if(P.done&&!P.v)return;stopTimer();const st=P.e===0?3:P.e<=2?2:1,
   const all=!daily&&frontier()===N&&isDone(N);
   if(daily)for(const k of Object.keys(S.daily).sort().slice(0,-60))delete S.daily[k];
   $("winT").textContent=all&&first?"BUCH GELÖST":"GELÖST";
-  $("winStars").innerHTML=[1,2,3].map(k=>`<span class="${k<=st?"on":""}">★</span>`).join("");
+  $("winStars").innerHTML='<span class="on">✓</span>';
   const sk=daily?streak():0;
   $("winsub").textContent=(daily?"Tagesseite "+dayLabel(daily):"Seite "+cur)+` · Zeit ${fmt(P.t)} · ${S.set.check?"Fehler":"Hilfen"} ${P.e}`+(daily?" · Serie "+sk+(sk===1?" Tag":" Tage"):"");
   $("winFr").textContent=friendLine();
@@ -913,7 +1000,7 @@ function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){
 $("tNotes").onclick=toggleNotes;
 $("optLink").onclick=optDlg;$("gear").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
 $("tHint").onclick=()=>{if(!given[sel]&&val[sel]!==+SOL[sel]&&!locked())place(+SOL[sel],true)};
-$("restart").onclick=async()=>{const n=cur,dk=daily;if(locked()&&!dk)return;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf "+(dk?"der Tagesseite":"Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Sterne und Bestzeit bleiben erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
+$("restart").onclick=async()=>{const n=cur,dk=daily;if(locked()&&!dk)return;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen auf "+(dk?"der Tagesseite":"Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Die Bestzeit bleibt erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
   P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();dk?openDaily():openPage(cur)};
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
   if(flow>0&&Date.now()-lastPlace>4000){flow--;lastPlace=Date.now();showFlow()}},1000)}
