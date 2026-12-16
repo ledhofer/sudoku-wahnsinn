@@ -766,7 +766,7 @@ async function pushAll(){const t=[];if(S.code)t.push(pushRemote(S.code));if(user
 async function sync(){if(!linked())return;if(syncing){syncAgain=true;return}syncing=true;
   try{let ch=false;dirty=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(absorb(R))ch=true;stampName();if(adoptName(R))ch=true}
     save();await pushAll();syncState="ok";lastSync=Date.now();
-    if(S.code){try{if(Date.now()-inAt>300000){inAt=Date.now();if(await readInbox()){ch=true;save();await pushAll()}}await publish()}catch(e){}}
+    if(S.code){try{if(Date.now()-inAt>300000){inAt=Date.now();if(await readInbox()){ch=true;save();await pushAll()}}await publish()}catch(e){}register().catch(()=>{})}
     if(ch){if(document.body.dataset.view==="page"){const q=daily?S.daily[daily]:S.pages[cur];if(q!==P)daily?openDaily():openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
   catch(e){syncState="err";dirty=true}
   syncing=false;syncLabel();if(syncAgain){syncAgain=false;queueSync(1500)}}
@@ -836,6 +836,15 @@ function myProfile(){const pages={},d=[0,0,0],daily={};let solved=0,stars=0;
   for(const k of Object.keys(S.daily).sort().slice(-21)){const x=S.daily[k];if(x.r)daily[k]=x.r}
   return{v:1,name:S.name||"Gast",solved,stars,d,at:solved>=N?0:frontier(),pages,daily,streak:streak()}}
 async function publish(){if(!S.pub||!S.code)return;const p=myProfile(),j=JSON.stringify(p);if(j===lastPub)return;p.u=Date.now();await kv.put("p-"+await pubOf(S.code),p);lastPub=j}
+// Private Spielerliste: Jeder Eintrag wird mit dem öffentlichen Schlüssel verschlüsselt. Lesen kann ihn nur, wer den privaten Schlüssel hat (liegt nicht im Netz).
+const REG_PUB="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxXEeUSL71QLExqFMzMUHR53Onc4f91zHMg6SZjwzRnqnjB0QmKEbKp8kkZjP7+cu2f/z/C/nDdig0DwF2QVJnZsAiyhl6GPOABOLm42YO0RaTXMOMc0SZ6F5UFiIcanEul2kLOR5d/r8tb6JhEYuQH1yPX+E709Z5Kgl1kNt3pVsjz4EGUsyiPFL8r7cwkMIgdk/tpapWcnnw02m7Y81MG4KDVbJS8XXJnYZ7O8auuphQov9Wxw+KqI3pGXoPyGd9cXazIvsOaKtO2Aa61i6GKoeH9DTeX2ZVoWQVtoEo+lpe8gsg8yr5SlF9oojwX8utP2AVc4kfnmzwAnRbyXa4QIDAQAB",REG_KEY="reg-1";let regAt=0;
+async function register(){if(!S.code||!crypto.subtle)return;const id=await pubOf(S.code),p=myProfile(),sig=p.name+"|"+p.solved,now=Date.now(),R=S.reg&&S.reg.i===id?S.reg:{};
+  const stale=R.s!==sig&&now-(R.t||0)>3600000;if(R.c&&!stale&&now-regAt<86400000)return;regAt=now;
+  let a=await kv.get(REG_KEY);if(!Array.isArray(a))a=[];if(R.c&&!stale&&a.includes(R.c))return;
+  const E=new TextEncoder();let n=p.name,b;do{b=E.encode(JSON.stringify({i:id,n,s:p.solved,f:R.f||now,t:now}));n=n.slice(0,-1)}while(b.length>180&&n);
+  const k=await crypto.subtle.importKey("spki",Uint8Array.from(atob(REG_PUB),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+  const c=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.encrypt({name:"RSA-OAEP"},k,b))));
+  a=a.filter(x=>typeof x==="string"&&x.length<400&&x!==R.c);a.push(c);await kv.put(REG_KEY,a.slice(-3000));S.reg={i:id,c,s:sig,f:R.f||now,t:now};save()}
 async function ensurePub(){if(!S.code){if(S.noCode||!await autoCode())return false}if(!S.pub){S.pub=1;save()}return true}
 // Wer mich hinzufügt, trägt sich in meinen Briefkasten ein; so wird die Freundschaft ohne Zutun gegenseitig.
 async function readInbox(){const me=await pubOf(S.code),a=await kv.get("i-"+me);let n=0;
