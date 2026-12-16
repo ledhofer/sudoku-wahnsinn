@@ -291,6 +291,12 @@ body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accen
 #syncMsg:empty{display:none}
 #toast{position:fixed;left:50%;bottom:26px;translate:-50% 0;z-index:66;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;max-width:92vw;text-align:center}
 #toast.on{opacity:1}
+/* Tipp: längerer Text oben, damit er die Ziffern unten nicht verdeckt */
+#toast.tip{bottom:auto;top:calc(12px + env(safe-area-inset-top));border-radius:16px;padding:12px 18px;line-height:1.4;width:max-content;max-width:min(92vw,560px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@media(max-width:599px){#toast.tip{font-size:13.5px;padding:9px 14px;top:calc(6px + env(safe-area-inset-top))}}
+.cell.hintU{background:color-mix(in srgb,var(--accent2) 20%,transparent)}
+.cell.hint{box-shadow:inset 0 0 0 3px var(--accent2);z-index:3;animation:hintP 1s ease-in-out infinite}
+@keyframes hintP{50%{box-shadow:inset 0 0 0 3px var(--accent2),0 0 18px var(--accent2);background:color-mix(in srgb,var(--accent2) 34%,transparent)}}
 .tile.shakeT{animation:shake .3s}
 #doneBox button{margin-top:8px;padding:7px 14px;font-size:14px}
 body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitching #view,body.calm .disk,body.calm .tile{animation:none!important}
@@ -453,7 +459,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
       <button data-f="" class="on">Alle</button><button data-f="open">Offen</button><button data-f="0">Leicht</button><button data-f="1">Mittel</button><button data-f="2">Schwer</button>
     </div>
     <div id="grid"></div>
-    <p class="legend">Jede Seite ist eine eigene Welt mit eigenen Farben und Effekten. Punkte zeigen die Stufe: ein Punkt Leicht, zwei Mittel, drei Schwer. Es sind immer die nächsten drei ungelösten Seiten offen, damit dich eine harte Seite nicht aufhält. Wie im Rätselheft sagt dir niemand, ob eine Ziffer stimmt. „Tipp“ zählt als Hilfe, „Prüfen“ nur, wenn es Fehler findet. Wie viele Hilfen du gebraucht hast, siehst du, wenn du eine gelöste Seite öffnest.</p>
+    <p class="legend">Jede Seite ist eine eigene Welt mit eigenen Farben und Effekten. Punkte zeigen die Stufe: ein Punkt Leicht, zwei Mittel, drei Schwer. Es sind immer die nächsten drei ungelösten Seiten offen, damit dich eine harte Seite nicht aufhält. Wie im Rätselheft sagt dir niemand, ob eine Ziffer stimmt. Ein „Hinweis“ wird immer gezählt, „Prüfen“ nur, wenn es Fehler findet. Wie viele Hinweise du gebraucht hast, siehst du, wenn du eine gelöste Seite öffnest.</p>
   </section>
 
   <section id="page">
@@ -468,13 +474,13 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
         <div class="stats">
           <div><small>Zeit</small><strong id="time">00:00</strong></div>
           <div><small>Flow</small><strong id="combo">×0</strong></div>
-          <div><small id="eLabel">Hilfen</small><strong id="errs">0</strong></div>
+          <div><small id="eLabel">Hinweise</small><strong id="errs">0</strong></div>
         </div>
         <div class="meter"><i></i></div>
         <div id="doneBox"></div>
         <div class="tools">
           <button id="tNotes" title="Kleine Merkziffern eintragen (Taste N)">Notizen</button><button id="tErase" title="Feld leeren (Entf)">Radieren</button><button id="tUndo" title="Letzten Schritt zurücknehmen (Strg+Z)">Zurück</button>
-          <button id="tCheck" title="Falsche Felder markieren. Zählt nur als Hilfe, wenn es Fehler findet">Prüfen</button><button id="tHint" title="Markiertes Feld auflösen, zählt als Hilfe">Tipp</button><button id="tOpt">Optionen</button>
+          <button id="tCheck" title="Falsche Felder markieren. Zählt nur als Hinweis, wenn es Fehler findet">Prüfen</button><button id="tHint" title="Zeigt das nächste Feld, das sich logisch ergibt. Noch einmal tippen trägt die Ziffer ein. Zählt zusammen als ein Hinweis">Hinweis</button><button id="tOpt">Optionen</button>
         </div>
         <div class="pad" id="pad"></div>
         <div id="links"><button class="link" id="restart">Seite neu starten</button><button class="link" id="optLink">Optionen</button></div>
@@ -607,8 +613,8 @@ function ask(title,text,okLabel,danger,extra){return new Promise(res=>{const c=$
   c.classList.add("on");const done=v=>{c.classList.remove("on");c.onclick=null;res(v)};
   $("cfNo").onclick=()=>done(false);$("cfOk").onclick=()=>done(true);c.onclick=e=>{if(e.target===c)done(false)};
   $("cfmBox").onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")done(false)};$("cfNo").focus()})}
-const refresh=()=>{if(document.body.dataset.view==="page"){$("eLabel").textContent=S.set.check?"Fehler":"Hilfen";render()}else showBook()};
-let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
+const refresh=()=>{if(document.body.dataset.view==="page"){$("eLabel").textContent=S.set.check?"Fehler":"Hinweise";render()}else showBook()};
+let toastT=0;function toast(m,ms){const t=$("toast");t.textContent=m;t.classList.toggle("tip",!!ms);t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),ms||2600)}
 $("dlgBox").addEventListener("keydown",e=>e.stopPropagation());
 $("dlgBox").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(k==="snd")S.snd=e.target.checked;else S.set[k]=e.target.checked;save();applySet();tone(523,.08)});
 function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
@@ -616,7 +622,7 @@ function introDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
    <p>Rätselheft zuhause vergessen? Oder einfach Lust, dich mit deinen Freunden zu messen? Das ist dein Sudoku-Buch für unterwegs. 300 Seiten, und keine sieht aus wie die andere.</p>
    <div class="card help">`
    +h("Das Buch","Immer die nächsten drei Seiten sind offen. Leicht, Mittel und Schwer kommen bunt gemischt. Gelöste Seiten kannst du dir weiter ansehen.")
-   +h("Wie im Heft","Fehler findest du selbst. „Tipp“ zählt als Hilfe, „Prüfen“ nur, wenn es Fehler findet.")
+   +h("Wie im Heft","Fehler findest du selbst. Ein „Hinweis“ wird immer gezählt, „Prüfen“ nur, wenn es Fehler findet.")
    +h("Tagesrätsel","Jeden Tag ein Sudoku, für alle dasselbe. Der erste Versuch zählt.")
    +h("Freunde","Codes tauschen und unter „Freunde“ in der Rangliste sehen, wer schneller war.")
    +h("Speichern","Geht von selbst. Mit deinem Code spielst du auf jedem Gerät weiter.")
@@ -661,7 +667,7 @@ function statsDlg(){const dn=[],byD=[[],[],[]],byW={};let play=0;
      ${solved>=N?"":'<button class="cta" id="stGo">Weiterspielen</button>'}</div></div>
    <div class="s-kpis">
     <div class="sc s-kpi flame"><small>Serie</small><strong>${st}<u>${st===1?"Tag":"Tage"}</u></strong><span>Tagesrätsel in Folge. Rekord: ${rec}</span></div>
-    <div class="sc s-kpi"><small>Ohne Hilfe</small><strong>${clean}<u>/${solved}</u></strong><span>${solved?Math.round(clean/solved*100)+" % der Seiten ganz ohne Hilfe":"noch keine Seite gelöst"}</span></div>
+    <div class="sc s-kpi"><small>Ohne Hinweis</small><strong>${clean}<u>/${solved}</u></strong><span>${solved?Math.round(clean/solved*100)+" % der Seiten ganz ohne Hinweis":"noch keine Seite gelöst"}</span></div>
     <div class="sc s-kpi"><small>⌀ je Seite</small><strong>${solved?fmt(avg(dn)):"–"}</strong><span>durchschnittliche Lösungszeit</span></div>
     <div class="sc s-kpi"><small>Spielzeit</small><strong>${hrs}</strong><span>Buch und Tagesrätsel zusammen</span></div>
    </div>
@@ -699,7 +705,7 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
    +navRow("oSync","Geräte",linked()?(S.code?"Gesichert · Code "+S.code.slice(0,4)+"…":"Gesichert"):"Noch nicht gesichert")
    +(S.code&&!FIREBASE?navRow("oCode","Anderes Buch öffnen","Mit einem anderen Code anmelden")+navRow("oOut","Abmelden","Der Spielstand bleibt auf diesem Gerät"):"")
    +`</div><p class="sect">Hilfe</p><div class="card">`
-   +navRow("oHelp","So funktioniert's","Notizen, Prüfen, Tipp und Hilfen erklärt")
+   +navRow("oHelp","So funktioniert's","Notizen, Prüfen und Hinweise erklärt")
    +navRow("oIntro","Einführung","Die kurze Erklärung vom Anfang")
    +`</div><p class="sect">Zurücksetzen</p><div class="card">`
    +(onPage?navRow("oRestart","Diese Seite neu starten","Ziffern, Notizen und Zeit dieser Seite"):"")
@@ -719,9 +725,9 @@ function helpDlg(){const h=(t,d)=>`<div><b>${t}</b><span>${d}</span></div>`;
    +h("Notizen","Merkzettel im Feld. Ist „Notizen“ an, schreibst du Ziffern klein als Möglichkeiten hinein, statt sie fest einzutragen. Wie mit Bleistift im Rätselheft.")
    +h("Radieren","Leert das markierte Feld. Dieselbe Ziffer noch einmal tippen löscht sie auch.")
    +h("Zurück","Nimmt den letzten Schritt zurück, beliebig oft.")
-   +h("Prüfen","Markiert alle falschen Felder. Zählt nur als Hilfe, wenn es Fehler findet. Ist alles richtig, kostet es nichts.")
-   +h("Tipp","Trägt im markierten Feld die richtige Ziffer ein. Zählt als Hilfe.")
-   +h("Hilfen","Werden je Seite gezählt. Du siehst sie zusammen mit der Zeit, wenn du eine gelöste Seite öffnest, und in der Statistik.")+`</div>`);
+   +h("Prüfen","Markiert alle falschen Felder. Zählt nur als Hinweis, wenn es Fehler findet. Ist alles richtig, kostet es nichts.")
+   +h("Hinweis","Zeigt das nächste Feld, das sich logisch ergibt, und sagt warum. Noch einmal „Hinweis“ trägt dort die Ziffer ein. Beides zusammen zählt als ein Hinweis.")
+   +h("Zählung","Hinweise werden je Seite gezählt. Du siehst sie zusammen mit der Zeit, wenn du eine gelöste Seite öffnest, und in der Statistik.")+`</div>`);
   $("bk").onclick=optDlg;$("clx").onclick=()=>{closeDlg();refresh()}}
 
 /* ---------- Anmeldung per Code: derselbe Spielstand auf allen Geräten ---------- */
@@ -865,7 +871,7 @@ function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},..
   let list;
   if(frTab==="day"){const dn=rows.filter(r=>r.p.daily&&r.p.daily[k]).sort((a,b)=>a.p.daily[k][0]-b.p.daily[k][0]),op=rows.filter(r=>!(r.p.daily&&r.p.daily[k]));
     const ser=r=>r.p.streak>1?" · Serie "+r.p.streak:"";
-    list=dn.map((r,i)=>row(i+1,r,fmt(r.p.daily[k][0]),(r.p.daily[k][1]?r.p.daily[k][1]+(r.p.daily[k][1]===1?" Hilfe":" Hilfen"):"ohne Hilfe")+ser(r))).join("")+op.map(r=>row("–",r,"offen","noch nicht gelöst"+ser(r))).join("")}
+    list=dn.map((r,i)=>row(i+1,r,fmt(r.p.daily[k][0]),(r.p.daily[k][1]?r.p.daily[k][1]+(r.p.daily[k][1]===1?" Hinweis":" Hinweise"):"ohne Hinweis")+ser(r))).join("")+op.map(r=>row("–",r,"offen","noch nicht gelöst"+ser(r))).join("")}
   else{rows.sort((a,b)=>(b.p.solved||0)-(a.p.solved||0)||(b.p.stars||0)-(a.p.stars||0));
     list=rows.map((r,i)=>row(i+1,r,(r.p.solved||0)>=N?"fertig":r.p.at?"Seite "+r.p.at:(r.p.solved||0)+" gelöst","")).join("")}
   const meDone=(S.daily[k]||{}).done;
@@ -968,8 +974,8 @@ const unitsOf=i=>UNITS.filter(u=>u.includes(i));
 function persist(){P.v=val.map((v,i)=>given[i]?0:v).join("");if(notes.some(x=>x))P.n=notes.slice();else delete P.n;P.u=Date.now();save();queueSync()}
 function startBoard(pz,sol){SOL=sol;const fin=P.done&&!P.v;
   for(let i=0;i<81;i++){given[i]=pz[i]!=="0";val[i]=given[i]?+pz[i]:fin?+sol[i]:+(P.v||"")[i]||0;notes[i]=(P.n&&P.n[i])||0}
-  wrong.clear();undo=[];flow=0;bad=null;notesMode=false;sel=val.findIndex(v=>!v);if(sel<0)sel=40;
-  document.body.dataset.view="page";$("eLabel").textContent=S.set.check?"Fehler":"Hilfen";
+  wrong.clear();undo=[];flow=0;bad=null;notesMode=false;hint=null;hintPaid=-1;sel=val.findIndex(v=>!v);if(sel<0)sel=40;
+  document.body.dataset.view="page";$("eLabel").textContent=S.set.check?"Fehler":"Hinweise";
   render();startTimer();scrollTo(0,0)}
 function openPage(n){fin=0;FE=0;daily="";cur=n;P=pg(n);S.last=n;save();applyTheme(themeOf(n));
   $("pNo").textContent=`Seite ${n}`;$("pDiff").textContent=DIFF[BOOK[n-1][2]];$("pWorld").textContent=TH.W.name;
@@ -985,6 +991,7 @@ function render(popAt){const sr=sel/9|0,sc=sel%9,sv=val[sel],cnt=Array(10).fill(
     el.classList.toggle("peer",i!==sel&&(r===sr||c===sc||((r/3|0)===(sr/3|0)&&(c/3|0)===(sc/3|0))));
     el.classList.toggle("same",i!==sel&&sv>0&&val[i]===sv);
     el.classList.toggle("dup",dup.has(i));el.classList.toggle("wrong",wrong.has(i));
+    el.classList.toggle("hint",!!hint&&hint.i===i);el.classList.toggle("hintU",!!hint&&hint.i!==i&&hint.u.includes(i));
     if(bad&&bad.i===i)el.innerHTML=`<span class="d bad">${bad.n}</span>`;
     else if(val[i])el.innerHTML=`<span class="d${i===popAt?" pop":""}">${val[i]}</span>`;
     else if(notes[i])el.innerHTML=`<div class="notes">${[1,2,3,4,5,6,7,8,9].map(n=>`<span>${notes[i]>>n&1?n:""}</span>`).join("")}</div>`;
@@ -995,7 +1002,7 @@ function render(popAt){const sr=sel/9|0,sc=sel%9,sv=val[sel],cnt=Array(10).fill(
   $("errs").textContent=P.e;$("time").textContent=fmt(P.t);$("tNotes").classList.toggle("on",notesMode);$("tUndo").disabled=!undo.length;showFlow();
   const db=$("doneBox"),ok=solved();db.style.display=(ok&&P.done)||(full()&&!ok)?"block":"none";
   const view=ok&&!!P.done&&!daily;document.body.classList.toggle("viewing",view);
-  if(ok&&P.done){const fl=friendLine();db.innerHTML=`<b>✓</b>Gelöst in ${fmt(P.bt||P.t)} · ${P.e?P.e+(S.set.check?" Fehler":P.e===1?" Hilfe":" Hilfen"):"ohne Hilfe"}${view?"<small>Abgeschlossen. Diese Seite ist nur noch zum Ansehen.</small>":""}${fl?"<small>"+esc(fl)+"</small>":""}`}
+  if(ok&&P.done){const fl=friendLine();db.innerHTML=`<b>✓</b>Gelöst in ${fmt(P.bt||P.t)} · ${P.e?P.e+(S.set.check?" Fehler":P.e===1?" Hinweis":" Hinweise"):"ohne Hinweis"}${view?"<small>Abgeschlossen. Diese Seite ist nur noch zum Ansehen.</small>":""}${fl?"<small>"+esc(fl)+"</small>":""}`}
   else if(full())db.innerHTML=`Alles ausgefüllt, aber noch nicht richtig.<br><button id="showWrong">Fehler zeigen</button>`}
 $("doneBox").onclick=e=>{if(e.target.id==="showWrong")check()};
 function showFlow(){$("combo").textContent="×"+flow;document.body.style.setProperty("--heat",Math.min(flow/12,1))}
@@ -1012,7 +1019,8 @@ function place(n,hint){const ok=n===+SOL[sel];
     setTimeout(()=>{bad=null;if(cur===at&&document.body.dataset.view==="page")render()},650);return}
   if(val[sel]===n&&!hint){erase();return}
   snap();val[sel]=n;wrong.delete(sel);notes[sel]=0;const groups=unitsOf(sel);groups.flat().forEach(i=>notes[i]&=~(1<<n));
-  if(hint){P.e++;flow=0}else addFlow(1);
+  if(hint){if(hint!=="paid")P.e++;flow=0}else addFlow(1);
+  if(window.hintOff)hintOff(sel);
   tone(note(Math.min(flow,10)),.14);if(navigator.vibrate)navigator.vibrate(8);render(sel);burst(...center(sel),26,5);persist();
   let k=0;groups.forEach(g=>{if(new Set(g.map(i=>val[i]).filter(Boolean)).size===9)setTimeout(()=>lineFx(g),k++*260)});
   if(solved())setTimeout(win,700+k*260)}
@@ -1022,7 +1030,7 @@ function check(){if(locked())return;const w=[];for(let i=0;i<81;i++)if(!given[i]
   if(!val.some((v,i)=>v&&!given[i])){toast("Noch nichts eingetragen.");return}
   if(w.some(i=>!wrong.has(i)))P.e++;wrong=new Set(w);persist();render();
   if(w.length){errorFx(w[0]);toast(w.length===1?"1 Feld stimmt nicht.":w.length+" Felder stimmen nicht.")}
-  else{flash(TH.vars.accent.replace(/,[\d.]+\)$/,",.3)"));tone(note(5),.2);toast("Bisher ist alles richtig. Das zählt nicht als Hilfe.")}}
+  else{flash(TH.vars.accent.replace(/,[\d.]+\)$/,",.3)"));tone(note(5),.2);toast("Bisher ist alles richtig. Das zählt nicht als Hinweis.")}}
 function lineFx(idx){addFlow(2);showFlow();flash(TH.vars.accent.replace(/,[\d.]+\)$/,",.3)"));
   [0,2,4,7].forEach((s,k)=>tone(note(3)*Math.pow(2,s/12),.18,.1,k*.06));
   idx.forEach((i,k)=>setTimeout(()=>{fxClass(cells[i],"wave",900);burst(...center(i),12,4)},k*45))}
@@ -1043,7 +1051,7 @@ function win(){if(P.done&&!P.v)return;stopTimer();const st=P.e===0?3:P.e<=2?2:1,
   $("winT").textContent=all&&first?"BUCH GELÖST":"GELÖST";
   $("winStars").innerHTML='<span class="on">✓</span>';
   const sk=daily?streak():0;
-  $("winsub").textContent=(daily?"Tagesrätsel "+dayLabel(daily):"Seite "+cur)+` · Zeit ${fmt(P.t)} · ${S.set.check?"Fehler":"Hilfen"} ${P.e}`+(daily?" · Serie "+sk+(sk===1?" Tag":" Tage"):"");
+  $("winsub").textContent=(daily?"Tagesrätsel "+dayLabel(daily):"Seite "+cur)+` · Zeit ${fmt(P.t)} · ${S.set.check?"Fehler":"Hinweise"} ${P.e}`+(daily?" · Serie "+sk+(sk===1?" Tag":" Tage"):"");
   $("winFr").textContent=friendLine();
   const nx=daily?0:nextOpen();$("winNext").style.display=nx?"":"none";$("winRank").style.display=daily||activeFriends().length?"":"none";
   setTimeout(()=>{if(document.body.dataset.view!=="page"||cur!==at||daily!==dk)return;$("win").classList.add("on");render()},big?2000:600)}
@@ -1098,10 +1106,47 @@ $("winNext").onclick=()=>{$("win").classList.remove("on");go(nextOpen())};
 $("winBook").onclick=()=>{$("win").classList.remove("on");go(0)};
 $("winRank").onclick=()=>{const t=daily?"day":"book";$("win").classList.remove("on");go(0);setTimeout(()=>friendsDlg(t),700)};
 $("back").onclick=()=>go(0);$("prev").onclick=()=>go(preview?cur-1:adj(cur,-1));$("next").onclick=()=>go(preview?cur+1:adj(cur,1));
+/* ---------- Tipp: sucht den nächsten Schritt, der sich logisch ergibt ---------- */
+let hint=null,hintPaid=-1;
+const PEERS=cells.map((_,i)=>[...new Set(UNITS.filter(u=>u.includes(i)).flat())].filter(j=>j!==i)),UN=["dieser Reihe","dieser Spalte","diesem Block"],bits=m=>{let n=0;for(;m;m&=m-1)n++;return n};
+window.hintOff=i=>{if(hint&&hint.i===i){hint=null;$("toast").classList.remove("on")}};
+function hintStep(){const cand=val.map((v,i)=>{if(v)return 0;let m=1022;for(const j of PEERS[i])if(val[j])m&=~(1<<val[j]);return m}),base=cand.slice(),why=new Map();
+  const cut=(i,d,t,u)=>{if(cand[i]>>d&1){cand[i]&=~(1<<d);if(!why.has(i*10+d))why.set(i*10+d,{t,u});return true}return false};
+  const single=()=>{for(const k of[2,0,1])for(let n=k;n<27;n+=3){const u=UNITS[n],em=u.filter(i=>!val[i]);if(em.length===1)return{i:em[0],u,t:"In "+UN[k]+" fehlt nur noch eine Ziffer."}}
+    for(const k of[2,0,1])for(let n=k;n<27;n+=3){const u=UNITS[n];for(let d=1;d<=9;d++){if(u.some(i=>val[i]===d))continue;const at=u.filter(i=>cand[i]>>d&1);
+      if(at.length===1){const r=u.map(j=>why.get(j*10+d)).find(Boolean);return{i:at[0],d,u,t:"Die "+d+" kann in "+UN[k]+" nur noch hier stehen.",r}}}}
+    for(let i=0;i<81;i++)if(!val[i]&&bits(cand[i])===1){let r;for(let d=1;d<=9;d++)if(base[i]>>d&1&&!(cand[i]>>d&1))r=r||why.get(i*10+d);
+      return{i,d:31-Math.clz32(cand[i]),u:PEERS[i],t:"In dieses Feld passt nur noch eine Ziffer. Alle anderen stehen schon in seiner Reihe, Spalte oder seinem Block.",r}}
+    return null};
+  let st=single();
+  for(let round=0;!st&&round<12;round++){let ch=false;
+    for(let n=0;n<27;n++){const u=UNITS[n],k=n%3;
+      for(let d=1;d<=9;d++){const at=u.filter(i=>cand[i]>>d&1);if(at.length<2)continue;
+        // Die Ziffer liegt in dieser Einheit ganz in einer zweiten Einheit: im Rest der zweiten fällt sie weg.
+        for(let m=0;m<27;m++){if(m===n||(k!==2&&m%3!==2)||(k===2&&m%3===2))continue;const o=UNITS[m];if(!at.every(i=>o.includes(i)))continue;
+          const t="Die "+d+" kann in "+UN[k]+" nur in "+["einer Reihe","einer Spalte","einem Block"][m%3]+" stehen. Im Rest "+["dieser Reihe","dieser Spalte","dieses Blocks"][m%3]+" fällt sie weg.";
+          for(const j of o)if(!u.includes(j)&&cut(j,d,t,u))ch=true}}
+      // Zwei Felder mit denselben zwei Möglichkeiten
+      for(const a of u)if(bits(cand[a])===2)for(const c of u)if(c>a&&cand[c]===cand[a]){const ds=[1,2,3,4,5,6,7,8,9].filter(d=>cand[a]>>d&1);
+        const t="Zwei Felder in "+UN[k]+" teilen sich die "+ds[0]+" und die "+ds[1]+". In den anderen Feldern fallen beide weg.";
+        for(const j of u)if(j!==a&&j!==c)for(const d of ds)if(cut(j,d,t,[a,c]))ch=true}}
+    if(!ch)break;st=single()}
+  if(st&&st.r){st.t="Dafür brauchst du einen Kniff: "+st.r.t+" Deshalb gilt: "+st.t.replace("Alle anderen stehen schon in seiner Reihe, Spalte oder seinem Block.","");st.u=[...new Set([...st.u,...st.r.u])]}
+  if(st)return st;
+  // Kein einfacher Schritt mehr: das Feld mit den wenigsten Möglichkeiten
+  let best=-1;for(let i=0;i<81;i++)if(!val[i]&&(best<0||bits(cand[i])<bits(cand[best])))best=i;
+  return best<0?null:{i:best,u:[],hard:1,t:"Hier gibt es keinen einfachen Schritt mehr. Dieses Feld ist ein guter Ansatz."}}
+function giveHint(){if(locked()||solved())return;
+  if(val.some((v,i)=>v&&!given[i]&&v!==+SOL[i])){toast("Es steht ein Fehler auf dem Brett, deshalb gibt es gerade keinen sicheren nächsten Schritt. „Prüfen“ zeigt dir, wo.",6000);return}
+  if(hint&&!val[hint.i]){const i=hint.i;sel=i;hint=null;$("toast").classList.remove("on");place(+SOL[i],"paid");return}
+  const st=hintStep();if(!st)return;
+  if(st.i===hintPaid&&!val[st.i]){sel=st.i;$("toast").classList.remove("on");place(+SOL[st.i],"paid");return}
+  P.e++;flow=0;hintPaid=st.i;hint={i:st.i,u:st.u};sel=st.i;notesMode=false;persist();render();tone(note(4),.2);
+  S.th=(S.th||0)+1;save();toast(st.t+(S.th<=3||st.hard?" Noch einmal „Hinweis“ trägt die Ziffer ein.":""),14000)}
 function toggleNotes(){notesMode=!notesMode;render();if(notesMode&&(S.nh||0)<3){S.nh=(S.nh||0)+1;save();toast("Notizen an: Ziffern werden jetzt klein als Merkhilfe eingetragen.")}}
 $("tNotes").onclick=toggleNotes;
 $("optLink").onclick=optDlg;$("gear").onclick=optDlg;$("tErase").onclick=erase;$("tUndo").onclick=undoStep;$("tCheck").onclick=check;$("tOpt").onclick=optDlg;
-$("tHint").onclick=()=>{if(!given[sel]&&val[sel]!==+SOL[sel]&&!locked())place(+SOL[sel],true)};
+$("tHint").onclick=giveHint;
 $("restart").onclick=async()=>{const n=cur,dk=daily;if(locked()&&!dk)return;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen "+(dk?"im Tagesrätsel":"auf Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Die Bestzeit bleibt erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
   P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();dk?openDaily():openPage(cur)};
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
