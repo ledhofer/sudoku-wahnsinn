@@ -685,15 +685,21 @@ async function publish(){if(!S.pub||!S.code)return;const p=myProfile(),j=JSON.st
 async function ensurePub(){if(!S.code){if(S.noCode||!await autoCode())return false}if(!S.pub){S.pub=1;save()}return true}
 // Wer mich hinzufügt, trägt sich in meinen Briefkasten ein; so wird die Freundschaft ohne Zutun gegenseitig.
 async function readInbox(){const me=await pubOf(S.code),a=await kv.get("i-"+me);let n=0;
-  if(Array.isArray(a))for(const x of a)if(/^[A-Z0-9]{8}$/.test(x)&&x!==me&&S.friends[x]===undefined){S.friends[x]=Date.now();n++}
-  if(n){S.pub=1;frAt=0;toast(n===1?"Ein Freund hat dich hinzugefügt.":n+" Freunde haben dich hinzugefügt.")}return n>0}
+  // Einträge: "CODE" (alt), "CODE@zeit" = hat mich hinzugefügt, "-CODE@zeit" = hat mich entfernt. Das Neuere gewinnt.
+  let rm=0;if(Array.isArray(a))for(const e of a){const m=/^(-?)([A-Z0-9]{8})(?:@(\d+))?$/.exec(e);if(!m||m[2]===me)continue;const x=m[2],t=+m[3]||0,c=S.friends[x];
+    if(m[1]){if(c>0&&t>c){S.friends[x]=-t;rm++}}
+    else if(c===undefined||(c<0&&t>-c)){S.friends[x]=t||Date.now();n++}}
+  if(n){S.pub=1;frAt=0;toast(n===1?"Ein Freund hat dich hinzugefügt.":n+" Freunde haben dich hinzugefügt.")}return n+rm>0}
+// Trägt in den Briefkasten des anderen ein, dass ich ihn hinzugefügt (+) oder entfernt (-) habe.
+async function tellFriend(f,sign,t){const me=await pubOf(S.code),box=await kv.get("i-"+f),a=(Array.isArray(box)?box:[]).filter(e=>String(e).replace(/^-/,"").slice(0,8)!==me);
+  a.push(sign+me+"@"+t);await kv.put("i-"+f,a.slice(-200))}
 async function loadFriends(){await Promise.all(activeFriends().map(async f=>{try{const p=await kv.get("p-"+f);if(p&&typeof p==="object")FR[f]=p}catch(e){}}));saveFR()}
 async function addFriend(raw){const f=normCode(raw);if(f.length!==8)return{msg:"Ein Freundescode hat 8 Zeichen."};
   try{if(!await ensurePub())return{msg:"Dafür braucht dein Buch einen Code. Tippe oben links auf den Knopf zum Sichern."};
     const me=await pubOf(S.code);if(f===me)return{msg:"Das ist dein eigener Code."};
     const p=await kv.get("p-"+f);if(!p||typeof p!=="object")return{msg:"Diesen Freundescode gibt es nicht. Bitte prüfe die Schreibweise."};
-    FR[f]=p;saveFR();S.friends[f]=Date.now();save();
-    try{const box=await kv.get("i-"+f),a=Array.isArray(box)?box:[];if(!a.includes(me)){a.push(me);await kv.put("i-"+f,a.slice(-200))}}catch(e){}
+    FR[f]=p;saveFR();const t=Date.now();S.friends[f]=t;save();
+    try{await tellFriend(f,"",t)}catch(e){}
     lastPub="";await publish();queueSync(300);return{ok:1,msg:(p.name||"Dein Freund")+" ist jetzt in deiner Rangliste."}}
   catch(e){return{msg:"Keine Verbindung. Bitte später noch einmal versuchen."}}}
 function friendLine(){const out=[];for(const f of activeFriends()){const p=FR[f];if(!p)continue;
@@ -732,8 +738,8 @@ function drawFriends(me,note){const k=today(),rows=[{f:me,p:myProfile(),me:1},..
   const add=async()=>{const v=$("fi").value;msg("Suche …");const r=await addFriend(v);if($("frList"))r.ok?drawFriends(me,r.msg):msg(r.msg)};
   $("fa").onclick=add;$("fi").onkeydown=e=>{if(e.key==="Enter")add()};
   $("frList").onclick=async e=>{const f=e.target.dataset&&e.target.dataset.rm;if(!f)return;
-    if(!await ask("Aus der Liste entfernen?",esc((FR[f]||{}).name||"Dieser Freund")+" erscheint dann nicht mehr in deiner Rangliste.","Entfernen",true))return;
-    S.friends[f]=-Date.now();save();queueSync(300);drawFriends(me)};
+    if(!await ask("Aus der Liste entfernen?",esc((FR[f]||{}).name||"Dieser Freund")+" erscheint dann nicht mehr in deiner Rangliste, und du nicht mehr in der anderen. Das gilt für euch beide.","Entfernen",true))return;
+    const t=Date.now();S.friends[f]=-t;save();drawFriends(me);try{await tellFriend(f,"-",t)}catch(e){}queueSync(300)};
   $("fs").onclick=()=>shareLink(location.origin+location.pathname+"#/freund/"+showPub(me),"Füg mich bei Sudoku Wahnsinn hinzu. Mein Freundescode: "+showPub(me),msg);
   $("fInv").onclick=inviteDlg}
 
