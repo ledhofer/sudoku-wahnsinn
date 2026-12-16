@@ -278,6 +278,7 @@ body[data-light="1"] #win h3{text-shadow:5px 6px 0 color-mix(in srgb,var(--accen
 #cfmBox{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:26px;width:min(440px,94vw);display:flex;flex-direction:column;gap:14px;text-align:left;animation:cfm .25s cubic-bezier(.3,1.5,.5,1)}
 #cfmBox h3{font-size:22px}#cfmBox p{font-size:15px;line-height:1.5;color:var(--dim)}
 #cfmBox .row{justify-content:flex-end}
+#cfCp{padding:12px;font-size:15px}
 @keyframes cfm{0%{scale:.85;opacity:0}}
 .dangerBtn{background:var(--err);border-color:var(--err);color:#fff;font-weight:700}
 .dangerBtn:hover{background:var(--err);filter:brightness(1.15)}
@@ -587,8 +588,8 @@ $("syncBtn").onclick=()=>syncDlg();$("frBtn").onclick=()=>friendsDlg();$("stBtn"
 
 function dlg(html,wide){$("dlgBox").classList.toggle("wide",!!wide);$("dlgBox").innerHTML=html;$("dlgBox").scrollTop=0;$("dlg").classList.add("on")}
 const closeDlg=()=>$("dlg").classList.remove("on");
-function ask(title,text,okLabel,danger){return new Promise(res=>{const c=$("cfm");
-  $("cfmBox").innerHTML=`<h3>${title}</h3><p>${text}</p><div class="row"><button id="cfNo">Abbrechen</button><button id="cfOk" class="${danger?"dangerBtn":"cta"}">${okLabel}</button></div>`;
+function ask(title,text,okLabel,danger,extra){return new Promise(res=>{const c=$("cfm");
+  $("cfmBox").innerHTML=`<h3>${title}</h3><p>${text}</p>${extra||""}<div class="row"><button id="cfNo">Abbrechen</button><button id="cfOk" class="${danger?"dangerBtn":"cta"}">${okLabel}</button></div>`;
   c.classList.add("on");const done=v=>{c.classList.remove("on");c.onclick=null;res(v)};
   $("cfNo").onclick=()=>done(false);$("cfOk").onclick=()=>done(true);c.onclick=e=>{if(e.target===c)done(false)};
   $("cfmBox").onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")done(false)};$("cfNo").focus()})}
@@ -693,7 +694,9 @@ function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</sm
   const done=()=>{S.name=$("nm").value.trim()||S.name||"Gast";save();closeDlg();refresh();queueSync(300)};
   $("cl").onclick=done;$("clx").onclick=done;$("oIntro").onclick=()=>{done();introDlg()};if($("oRestart"))$("oRestart").onclick=()=>{done();$("restart").click()};$("oSync").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();syncDlg()};
   if($("oCode"))$("oCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;save();codeDlg(true)};
-  if($("oOut"))$("oOut").onclick=async()=>{if(!await ask("Abmelden?","Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert. Notiere dir vorher den Code, wenn du ihn wieder brauchst: "+showCode(S.code),"Abmelden",true))return;
+  if($("oOut"))$("oOut").onclick=async()=>{const q=ask("Abmelden?","Der Spielstand bleibt auf diesem Gerät, wird aber nicht mehr gesichert. Mit diesem Code kommst du später wieder in dein Buch. Kopiere oder notiere ihn vorher:","Abmelden",true,`<div class="code">${showCode(S.code)}</div><button id="cfCp">Code kopieren</button>`);
+    $("cfCp").onclick=()=>{try{navigator.clipboard.writeText(showCode(S.code)).then(()=>{$("cfCp").textContent="Kopiert ✓"},()=>{$("cfCp").textContent="Kopieren geht hier nicht, bitte abschreiben"})}catch(e){$("cfCp").textContent="Kopieren geht hier nicht, bitte abschreiben"}};
+    if(!await q)return;
     clearTimeout(syncT);try{await pushRemote(S.code)}catch(e){}S.was=S.code;S.code="";S.noCode=1;save();syncLabel();closeDlg();refresh();toast("Abgemeldet. Der Spielstand bleibt auf diesem Gerät.")};
   $("rs").onclick=async()=>{if(!await ask("Fortschritt löschen?","Alle gelösten Seiten und Zeiten werden gelöscht."+(linked()?" Das gilt auch für deine Sicherung und deine anderen Geräte.":"")+" Das lässt sich nicht rückgängig machen.","Alles löschen",true))return;
     S.pages={};S.daily={};S.rz=Date.now();save();pushAll().catch(()=>{});closeDlg();if(location.hash.length>2)history.pushState(null,"","#/");route()}}
