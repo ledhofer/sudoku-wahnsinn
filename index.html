@@ -275,6 +275,15 @@ body.inDuel #duelBar:not([hidden]){display:grid;grid-template-columns:1fr auto 1
 #duelBar s{display:block;height:7px;border-radius:9px;background:var(--line);overflow:hidden;text-decoration:none}
 #duelBar s i{display:block;height:100%;width:0;border-radius:9px;background:var(--accent);transition:width .6s}#duelBar>div:last-child s i{background:var(--accent2);margin-left:auto}
 #duelBar>em{font-style:normal;font-size:11px;color:var(--dim);letter-spacing:.14em}
+.dstrip{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;padding:14px 13px;border-radius:16px;background:var(--panel);width:100%;text-align:center}
+.dstrip b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.dstrip small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.dstrip span+span{border-left:1px solid var(--line)}.dstrip>i{font-style:normal;font-size:20px;color:var(--dim);padding-left:4px}
+.dst{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dst .s-kpis,.dst .wide{grid-column:1/-1}
+.dsr{display:grid;grid-template-columns:minmax(70px,32%) 1fr auto;gap:12px;align-items:center;margin:11px 0;font-size:14.5px}.dsr:last-child{margin-bottom:0}
+.dsr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsr em{font-style:normal;color:var(--dim);font-size:13px;white-space:nowrap;min-width:44px;text-align:right}.dsr em b{color:var(--fg);font-size:15px;font-variant-numeric:tabular-nums}
+.db2{display:flex;gap:3px;height:12px}.db2 i,.db2 u{display:block;border-radius:4px;min-width:6px}.db2 i{background:var(--accent)}.db2 u{background:color-mix(in srgb,var(--fg) 16%,transparent)}
+.dst .s-list small{font-weight:400;color:var(--dim);font-size:12.5px;margin-left:4px}
+@media(max-width:700px){.dst{grid-template-columns:1fr}}
 #tGive{display:none}body.inDuel #tGive{display:block;grid-column:span 2}body.inDuel #tCheck,body.inDuel #tHint,body.inDuel #restart{display:none}
 @media(max-width:599px){body.inDuel aside .meter{display:none}}
 @media (max-height:540px) and (orientation:landscape){body.inDuel{--size:min(calc(100vh - 98px),50vw)}body.inDuel #duelBar:not([hidden]){padding-bottom:2px}}
@@ -1283,7 +1292,7 @@ async function dRefresh(){if(!S.code)return;const me=duelMe=await pubOf(S.code);
       if(!D.me){const s=await kv.get(dKey(D,me));D.me=s&&typeof s==="object"?s:{}}
       const o=await kv.get(dKey(D,dOpp(D)));D.op=o&&typeof o==="object"?o:D.op||{};S.duels[id]=D;const r=dRes(D);if(r)D.res=r}catch(e){}}));
   const all=Object.values(S.duels),old=all.filter(D=>D.res||D.i!==me).sort((a,b)=>b.t-a.t);
-  for(const D of old.slice(40))delete S.duels[D.id];for(const D of old)if(D.res){delete D.p;delete D.dirty}
+  for(const D of old.slice(300))delete S.duels[D.id];for(const D of old)if(D.res){delete D.p;delete D.dirty}
   save()}
 function dSub(){const o=dOpen(),inv=o.filter(D=>dPhase(D)==="inv").length,run=o.filter(D=>dPhase(D)==="run").length,pl=o.filter(D=>dPhase(D)==="play").length;
   $("duelSub").textContent=inv?(inv===1?"1 Einladung":inv+" Einladungen"):run?"Ein Duell läuft":pl?(pl===1?"1 Duell offen":pl+" Duelle offen"):"Fordere Freunde heraus";
@@ -1314,14 +1323,15 @@ function dDraw(){const [w,l]=dBil(),ok=S.code&&activeFriends().length,ord={inv:0
   const hist=D=>{const me=D.me||{},op=D.op||{},nm=esc(dName(D)),r=D.res;
     const sc=D.m==="blitz"?(me.ok||0)+" : "+(op.ok||0)+" Felder":(me.done?fmt(me.t):me.lost?"nicht fertig":me.gu?"aufgegeben":"–")+" zu "+(op.done?fmt(op.t):op.lost?"nicht fertig":op.gu?"aufgegeben":"–");
     return`<div class="dhist"><i class="r${r}">${{w:"S",l:"N",d:"U"}[r]}</i><span><b>${{w:"Sieg gegen",l:"Niederlage gegen",d:"Unentschieden gegen"}[r]} ${nm}</b><small>${DM[D.m].n} · ${DIFF[D.lv]} · ${sc}</small></span></div>`};
-  const html=`<div class="dvh"><button data-act="back">‹ Buch</button><h2>Duell</h2>${w+l?`<p>Bilanz <b>${w} : ${l}</b></p>`:""}</div>`
+  const html=`<div class="dvh"><button data-act="back">‹ Buch</button><h2>Duell</h2></div>`
+   +(ended.length?`<button class="dstrip" data-act="stats"><span><b>${w} : ${l}</b><small>Bilanz</small></span><span><b>${w+l?Math.round(100*w/(w+l)):0} %</b><small>Siegquote</small></span><span><b>${dStats().cur}</b><small>Serie</small></span><i>›</i></button>`:"")
    +(ok?"":`<div class="dopen"><span><b>Für ein Duell brauchst du einen Freund</b><small>Lade jemanden ein oder gib einen Freundescode ein. Danach könnt ihr euch hier herausfordern.</small></span><button class="cta" data-act="friends">Freunde</button></div>`)
    +(open.length?`<p class="sect">Offen</p>`+open.map(dRow).join(""):"")
    +`<p class="sect">Neues Duell</p>`+Object.keys(DM).map(m=>`<button class="mode" data-act="new" data-id="${m}"><span class="mi">${dIcon(m)}</span><span><b>${DM[m].n}<em>${DM[m].w}</em></b><small>${DM[m].d}</small></span><i>›</i></button>`).join("")
    +(ended.length?`<p class="sect">Letzte Duelle</p><div class="dhl">`+ended.map(hist).join("")+`</div>`:"");
   if(html!==dDrawn){dDrawn=html;$("duelV").innerHTML=html}}
 $("duelV").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=S.duels[b.dataset.id];
-  if(a==="back")go(0);else if(a==="friends")friendsDlg();
+  if(a==="back")go(0);else if(a==="friends")friendsDlg();else if(a==="stats")duelStatsDlg();
   else if(a==="new"){if(!S.code||!activeFriends().length){toast("Für ein Duell brauchst du zuerst einen Freund.",3500);friendsDlg();return}newDuelDlg(b.dataset.id)}
   else if(!D)return;
   else if(a==="inv"){D.me.acc=1;save();dPut(D).catch(()=>{});lobbyDlg(D)}
@@ -1343,6 +1353,28 @@ function newDuelDlg(m,pre){const fr=activeFriends(),last=pre||S.dl||{};let lv=la
     try{const D=await dCreate(m,lv,f);dAfter();if(DM[m].live)lobbyDlg(D);else{closeDlg();go("D:"+D.id)}}
     catch(e){if($("syncMsg"))$("syncMsg").textContent="Keine Verbindung. Bitte später noch einmal versuchen.";g.disabled=false}}}
 
+/* ----- Duell-Statistik ----- */
+function dStats(){const E=Object.values(S.duels).filter(D=>D.i&&/^[wld]$/.test(D.res||"")).sort((a,b)=>(a.fa||a.t)-(b.fa||b.t));
+  let w=0,l=0,d=0,run=0,best=0,cur=0;const opp={},mode={},fast=[null,null,null];let blitz=null;
+  for(const D of E){const r=D.res,me=D.me||{},f=dOpp(D),o=opp[f]||(opp[f]={n:dName(D),w:0,l:0,d:0}),m=mode[D.m]||(mode[D.m]={w:0,l:0,d:0});
+    o[r]++;m[r]++;if(r==="w"){w++;run++;best=Math.max(best,run)}else{run=0;if(r==="l")l++;else d++}
+    if(D.m==="blitz"){if(!blitz||(me.ok||0)>blitz.v)blitz={v:me.ok||0,n:dName(D)}}else if(me.done&&(!fast[D.lv]||me.t<fast[D.lv].v))fast[D.lv]={v:me.t,n:dName(D),m:D.m}}
+  cur=run;return{n:E.length,w,l,d,cur,best,opp,mode,fast,blitz,pct:w+l?Math.round(100*w/(w+l)):0}}
+function duelStatsDlg(){const s=dStats(),bar=(a,b)=>`<div class="db2">${a?`<i style="flex:${a}"></i>`:""}${b?`<u style="flex:${b}"></u>`:""}${a||b?"":"<u style='flex:1;opacity:.4'></u>"}</div>`;
+  const row=(t,x)=>`<div class="dsr"><span>${t}</span>${bar(x.w,x.l)}<em><b>${x.w} : ${x.l}</b>${x.d?" · "+x.d+" U":""}</em></div>`;
+  const opps=Object.values(s.opp).sort((a,b)=>b.w+b.l+b.d-(a.w+a.l+a.d)||b.w-a.w);
+  dlg(`<div class="ohead"><h3>Duell-Statistik</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+   <div class="dst"><div class="s-kpis">
+     <div class="sc s-kpi"><small>Bilanz</small><strong>${s.w} : ${s.l}</strong><span>${s.d?s.d+" unentschieden":"Siege zu Niederlagen"}</span></div>
+     <div class="sc s-kpi"><small>Siegquote</small><strong>${s.pct}<u>%</u></strong><span>von ${s.w+s.l} entschiedenen</span></div>
+     <div class="sc s-kpi${s.cur>1?" flame":""}"><small>Serie</small><strong>${s.cur}</strong><span>${s.cur===1?"Sieg":"Siege"} in Folge</span></div>
+     <div class="sc s-kpi"><small>Duelle</small><strong>${s.n}</strong><span>längste Serie ${s.best}</span></div></div>
+   <div class="sc"><h4>Gegen wen</h4>${opps.map(o=>row(esc(o.n),o)).join("")}</div>
+   <div class="sc"><h4>Nach Modus</h4>${Object.keys(DM).map(m=>row(DM[m].n,s.mode[m]||{w:0,l:0,d:0})).join("")}</div>
+   <div class="sc wide"><h4>Bestwerte</h4><ul class="s-list">${DIFF.map((x,k)=>`<li><span>Schnellstes Rätsel · ${x}</span><b>${s.fast[k]?fmt(s.fast[k].v)+" <small>gegen "+esc(s.fast[k].n)+"</small>":"–"}</b></li>`).join("")}
+     <li><span>Bester Blitz</span><b>${s.blitz?s.blitz.v+" Felder <small>gegen "+esc(s.blitz.n)+"</small>":"–"}</b></li><li><span>Längste Siegesserie</span><b>${s.best}</b></li></ul></div></div>
+   <p class="dnote">Gezählt werden beendete Duelle. Abgelehnte und verfallene Einladungen zählen nicht.</p>`,true);
+  $("clx").onclick=closeDlg}
 /* ----- Warteraum für Wettrennen und Blitz: Start, sobald beide da sind ----- */
 function lobbyDlg(D){const nm=dName(D),mine=D.a===D.i;clearInterval(dPoll);const L=lobby={D,seen:null,at:0,cd:-1,k:0};
   dlg(`<div class="ohead"><h3>${DM[D.m].n}</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
