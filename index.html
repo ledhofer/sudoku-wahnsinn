@@ -236,6 +236,7 @@ aside .meter i{width:calc(100%*var(--heat))}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .day{padding:12px 8px;min-width:0}
 #duelBtn{position:relative}
 #duelBtn.todo::after{content:"";position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 25%,transparent)}
+#duelInv{display:flex;flex-direction:column;gap:10px}#duelInv:empty{display:none}
 #duelV{display:none;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
 body.duelOn #book>*:not(#duelV){display:none}body.duelOn #duelV{display:flex}
 #duelV .sect{margin:10px 0 -4px 4px}
@@ -509,6 +510,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
       <div><p class="kicker" id="owner">Das Buch der 300</p><h1>Sudoku <b>Wahnsinn</b></h1></div>
       <div class="who"><button id="syncBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="13" height="9.5" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="16.5" y="9" width="5" height="10.5" rx="1.3"/></svg><span class="lgT" id="syncLg">Auf allen Geräten spielen</span><span class="shT" id="syncSh">Geräte</span></button><button id="frBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17.2 14.6c2 .3 3.4 1.7 3.8 4.4"/></svg>Freunde</button><button id="stBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Statistik</button><button id="optBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>Optionen</button></div>
     </header>
+    <div id="duelInv"></div>
     <div class="hero">
       <div class="prog">
         <div class="big"><strong id="pSolved">0</strong><span>von 300 Seiten gelöst</span></div>
@@ -1287,7 +1289,9 @@ async function dRefresh(){if(!S.code)return;const me=duelMe=await pubOf(S.code);
   save()}
 function dSub(){const o=dOpen(),inv=o.filter(D=>dPhase(D)==="inv").length,run=o.filter(D=>dPhase(D)==="run").length,pl=o.filter(D=>dPhase(D)==="play").length;
   $("duelSub").textContent=inv?(inv===1?"1 Einladung":inv+" Einladungen"):run?"Ein Duell läuft":pl?(pl===1?"1 Duell offen":pl+" Duelle offen"):"Fordere Freunde heraus";
-  $("duelBtn").classList.toggle("todo",!!(inv||run||pl))}
+  $("duelBtn").classList.toggle("todo",!!(inv||run||pl));
+  // Einladungen stehen auch oben im Buch, damit man sie nicht übersieht.
+  $("duelInv").innerHTML=o.map(D=>({D,p:dPhase(D)})).filter(x=>x.p==="inv"||(x.p==="run"&&!x.D.ls)||(x.p==="play"&&x.D.a!==x.D.i&&!(x.D.p&&/[1-9]/.test(x.D.p.v||"")))).map(dRow).join("")}
 // Nach jedem Abgleich: Knopf im Buch auffrischen, neue Einladungen melden, Abteil neu zeichnen.
 function dAfter(){dSub();let said=false;for(const D of dOpen())if(!D.seen&&D.b===D.i){D.seen=1;if(!said&&!duel&&!lobby){said=true;toast(dName(D)+" fordert dich heraus: "+DM[D.m].n,5000);tone(660,.12,.1);tone(880,.16,.1,.12)}}
   if(said)save();if(document.body.classList.contains("duelOn"))dDraw()}
@@ -1301,26 +1305,26 @@ async function dCreate(m,lv,f){if(!await ensurePub())throw new Error("net");cons
 function showDuel(){showBook();document.body.classList.add("duelOn");dDrawn="";dDraw();scrollTo(0,0);
   const again=()=>dRefresh().then(dAfter).catch(()=>{});again();clearInterval(dListT);
   dListT=setInterval(()=>{if(!document.body.classList.contains("duelOn")){clearInterval(dListT);return}if(!document.hidden&&!lobby)again()},6000)}
-function dDraw(){const [w,l]=dBil(),ok=S.code&&activeFriends().length,ord={inv:0,run:1,lobby:2,play:3,wait:4};
-  const open=dOpen().map(D=>({D,p:dPhase(D)})).sort((a,b)=>ord[a.p]-ord[b.p]||b.D.t-a.D.t);
-  const row=({D,p})=>{const nm=esc(dName(D)),me=D.me||{},op=D.op||{},md=DM[D.m].n,lv=DIFF[D.lv],mine=D.a===D.i,b=(t,cta)=>`<button class="${cta?"cta":""}" data-act="${p}" data-id="${D.id}">${t}</button>`;
+function dRow({D,p}){const nm=esc(dName(D)),me=D.me||{},op=D.op||{},md=DM[D.m].n,lv=DIFF[D.lv],mine=D.a===D.i,b=(t,cta)=>`<button class="${cta?"cta":""}" data-act="${p}" data-id="${D.id}">${t}</button>`;
     const no=`<button class="dno" data-act="no" data-id="${D.id}" aria-label="Ablehnen" title="Ablehnen">✕</button>`;
     if(p==="inv")return`<div class="dopen hot"><span><b>${nm} fordert dich heraus</b><small>${md} · ${lv}</small></span><span class="dbt">${no}${b("Annehmen",1)}</span></div>`;
     if(p==="run")return`<div class="dopen hot"><span><b>${md} gegen ${nm}</b><small>${lv} · läuft gerade</small></span>${b(D.ls?"Weiterspielen":"Jetzt spielen",1)}</div>`;
     if(p==="lobby")return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · ${mine?(op.acc?nm+" hat angenommen":"noch nicht angenommen"):"wartet auf den Start"}</small></span>${b("Warteraum")}</div>`;
     if(p==="play"){const st=D.p&&/[1-9]/.test(D.p.v||"");return`<div class="dopen${mine?"":" hot"}"><span><b>${md} ${mine?"gegen":"von"} ${nm}</b><small>${lv}${op.done?" · "+nm+" ist fertig":""}${st?" · angefangen":""}</small></span><span class="dbt">${mine||st?"":no}${b(st?"Weiterspielen":"Spielen",1)}</span></div>`}
-    return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · Du: ${D.m==="blitz"?(me.ok||0)+" Felder":fmt(me.t||0)} · ${nm} ${D.m==="time"?"hat noch nicht gespielt":"spielt noch"}</small></span><span class="tag">wartet</span></div>`};
+    return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · Du: ${D.m==="blitz"?(me.ok||0)+" Felder":fmt(me.t||0)} · ${nm} ${D.m==="time"?"hat noch nicht gespielt":"spielt noch"}</small></span><span class="tag">wartet</span></div>`}
+function dDraw(){const [w,l]=dBil(),ok=S.code&&activeFriends().length,ord={inv:0,run:1,lobby:2,play:3,wait:4};
+  const open=dOpen().map(D=>({D,p:dPhase(D)})).sort((a,b)=>ord[a.p]-ord[b.p]||b.D.t-a.D.t);
   const ended=Object.values(S.duels).filter(D=>D.i&&/^[wld]$/.test(D.res||"")).sort((a,b)=>(b.fa||b.t)-(a.fa||a.t)).slice(0,6);
   const hist=D=>{const me=D.me||{},op=D.op||{},nm=esc(dName(D)),r=D.res;
     const sc=D.m==="blitz"?(me.ok||0)+" : "+(op.ok||0)+" Felder":(me.done?fmt(me.t):me.lost?"nicht fertig":me.gu?"aufgegeben":"–")+" zu "+(op.done?fmt(op.t):op.lost?"nicht fertig":op.gu?"aufgegeben":"–");
     return`<div class="dhist"><i class="r${r}">${{w:"S",l:"N",d:"U"}[r]}</i><span><b>${{w:"Sieg gegen",l:"Niederlage gegen",d:"Unentschieden gegen"}[r]} ${nm}</b><small>${DM[D.m].n} · ${DIFF[D.lv]} · ${sc}</small></span></div>`};
   const html=`<div class="dvh"><button data-act="back">‹ Buch</button><h2>Duell</h2>${w+l?`<p>Bilanz <b>${w} : ${l}</b></p>`:""}</div>`
    +(ok?"":`<div class="dopen"><span><b>Für ein Duell brauchst du einen Freund</b><small>Lade jemanden ein oder gib einen Freundescode ein. Danach könnt ihr euch hier herausfordern.</small></span><button class="cta" data-act="friends">Freunde</button></div>`)
-   +(open.length?`<p class="sect">Offen</p>`+open.map(row).join(""):"")
+   +(open.length?`<p class="sect">Offen</p>`+open.map(dRow).join(""):"")
    +`<p class="sect">Neues Duell</p>`+Object.keys(DM).map(m=>`<button class="mode" data-act="new" data-id="${m}"><span class="mi">${dIcon(m)}</span><span><b>${DM[m].n}<em>${DM[m].w}</em></b><small>${DM[m].d}</small></span><i>›</i></button>`).join("")
    +(ended.length?`<p class="sect">Letzte Duelle</p><div class="dhl">`+ended.map(hist).join("")+`</div>`:"");
   if(html!==dDrawn){dDrawn=html;$("duelV").innerHTML=html}}
-$("duelV").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=S.duels[b.dataset.id];
+$("duelV").onclick=$("duelInv").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=S.duels[b.dataset.id];
   if(a==="back")go(0);else if(a==="friends")friendsDlg();
   else if(a==="new"){if(!S.code||!activeFriends().length){toast("Für ein Duell brauchst du zuerst einen Freund.",3500);friendsDlg();return}newDuelDlg(b.dataset.id)}
   else if(!D)return;
@@ -1414,7 +1418,7 @@ function dCard(){const D=duel,me=D.me||{},op=D.op||{},r=dRes(D),nm=esc(dName(D))
 $("tGive").onclick=async()=>{const D=duel;if(!D||P.done)return;if(!await ask("Aufgeben?",esc(dName(D))+" gewinnt dann dieses Duell.","Aufgeben",true)||duel!==D)return;dEnd("give")};
 function dRematch(D){const m=D.m,pre={lv:D.lv,f:dOpp(D)};go("D");setTimeout(()=>{if(document.body.classList.contains("duelOn")&&activeFriends().includes(pre.f))newDuelDlg(m,pre)},700)}
 // Im Hintergrund nach Einladungen sehen, solange das Spiel offen ist.
-setInterval(()=>{if(document.hidden||!S.code||duel||lobby||document.body.classList.contains("duelOn")||!activeFriends().length)return;dRefresh().then(dAfter).catch(()=>{})},45000);
+setInterval(()=>{if(document.hidden||!S.code||duel||lobby||document.body.classList.contains("duelOn")||!activeFriends().length)return;dRefresh().then(dAfter).catch(()=>{})},20000);
 setTimeout(()=>{if(S.code&&activeFriends().length&&!document.body.classList.contains("duelOn"))dRefresh().then(dAfter).catch(()=>{})},2500);
 
 /* ---------- Navigation: Umblättern ---------- */
