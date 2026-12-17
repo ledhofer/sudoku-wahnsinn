@@ -283,6 +283,12 @@ body.inDuel #duelBar:not([hidden]){display:grid;grid-template-columns:1fr auto 1
 .dsr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsr em{font-style:normal;color:var(--dim);font-size:13px;white-space:nowrap;min-width:44px;text-align:right}.dsr em b{color:var(--fg);font-size:15px;font-variant-numeric:tabular-nums}
 .db2{display:flex;gap:3px;height:12px}.db2 i,.db2 u{display:block;border-radius:4px;min-width:6px}.db2 i{background:var(--accent)}.db2 u{background:color-mix(in srgb,var(--fg) 16%,transparent)}
 .dst .s-list small{font-weight:400;color:var(--dim);font-size:12.5px;margin-left:4px}
+button.dsr{width:100%;border:0;border-radius:10px;padding:9px 6px;margin:2px -6px;width:calc(100% + 12px);grid-template-columns:minmax(70px,32%) 1fr auto 12px;text-align:left;font-size:14.5px}
+button.dsr>i{font-style:normal;color:var(--dim);font-size:17px}
+.dmore{padding:12px;border-radius:14px;font-size:15px;width:100%}
+.dhl.flat{border:0;background:none;border-radius:0}.dhl.flat .dhist{padding:10px 0}
+.bkB{width:42px;height:42px;border-radius:50%;padding:0;font-size:20px;flex:none}.ohead:has(.bkB){justify-content:flex-start;gap:12px}.ohead:has(.bkB) h3{margin-right:auto}
+#adF{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0}#adF button{flex:none}
 @media(max-width:700px){.dst{grid-template-columns:1fr}}
 #tGive{display:none}body.inDuel #tGive{display:block;grid-column:span 2}body.inDuel #tCheck,body.inDuel #tHint,body.inDuel #restart{display:none}
 @media(max-width:599px){body.inDuel aside .meter{display:none}}
@@ -1317,21 +1323,21 @@ function dRow({D,p}){const nm=esc(dName(D)),me=D.me||{},op=D.op||{},md=DM[D.m].n
     if(p==="lobby")return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · ${mine?(op.acc?nm+" hat angenommen":"noch nicht angenommen"):"wartet auf den Start"}</small></span>${b("Warteraum")}</div>`;
     if(p==="play"){const st=D.p&&/[1-9]/.test(D.p.v||"");return`<div class="dopen${mine?"":" hot"}${mine||st?"":" act"}"><span><b>${md} ${mine?"gegen":"von"} ${nm}</b><small>${lv}${op.done?" · "+nm+" ist fertig":""}${st?" · angefangen":""}</small></span><span class="dbt">${mine||st?"":no}${b(st?"Weiterspielen":"Spielen",1)}</span></div>`}
     return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · Du: ${D.m==="blitz"?(me.ok||0)+" Felder":fmt(me.t||0)} · ${nm} ${D.m==="time"?"hat noch nicht gespielt":"spielt noch"}</small></span><span class="tag">wartet</span></div>`}
+function dHist(D){const me=D.me||{},op=D.op||{},nm=esc(dName(D)),r=D.res;
+    const sc=D.m==="blitz"?(me.ok||0)+" : "+(op.ok||0)+" Felder":(me.done?fmt(me.t):me.lost?"nicht fertig":me.gu?"aufgegeben":"–")+" zu "+(op.done?fmt(op.t):op.lost?"nicht fertig":op.gu?"aufgegeben":"–");
+    return`<div class="dhist"><i class="r${r}">${{w:"S",l:"N",d:"U"}[r]}</i><span><b>${{w:"Sieg gegen",l:"Niederlage gegen",d:"Unentschieden gegen"}[r]} ${nm}</b><small>${DM[D.m].n} · ${DIFF[D.lv]} · ${sc}</small></span></div>`}
 function dDraw(){const [w,l]=dBil(),ok=S.code&&activeFriends().length,ord={inv:0,run:1,lobby:2,play:3,wait:4};
   const open=dOpen().map(D=>({D,p:dPhase(D)})).sort((a,b)=>ord[a.p]-ord[b.p]||b.D.t-a.D.t);
-  const ended=Object.values(S.duels).filter(D=>D.i&&/^[wld]$/.test(D.res||"")).sort((a,b)=>(b.fa||b.t)-(a.fa||a.t)).slice(0,6);
-  const hist=D=>{const me=D.me||{},op=D.op||{},nm=esc(dName(D)),r=D.res;
-    const sc=D.m==="blitz"?(me.ok||0)+" : "+(op.ok||0)+" Felder":(me.done?fmt(me.t):me.lost?"nicht fertig":me.gu?"aufgegeben":"–")+" zu "+(op.done?fmt(op.t):op.lost?"nicht fertig":op.gu?"aufgegeben":"–");
-    return`<div class="dhist"><i class="r${r}">${{w:"S",l:"N",d:"U"}[r]}</i><span><b>${{w:"Sieg gegen",l:"Niederlage gegen",d:"Unentschieden gegen"}[r]} ${nm}</b><small>${DM[D.m].n} · ${DIFF[D.lv]} · ${sc}</small></span></div>`};
+  const ended=Object.values(S.duels).filter(D=>D.i&&/^[wld]$/.test(D.res||"")).sort((a,b)=>(b.fa||b.t)-(a.fa||a.t));
   const html=`<div class="dvh"><button data-act="back">‹ Buch</button><h2>Duell</h2></div>`
    +(ended.length?`<button class="dstrip" data-act="stats"><span><b>${w} : ${l}</b><small>Bilanz</small></span><span><b>${w+l?Math.round(100*w/(w+l)):0} %</b><small>Siegquote</small></span><span><b>${dStats().cur}</b><small>Serie</small></span><i>›</i></button>`:"")
    +(ok?"":`<div class="dopen"><span><b>Für ein Duell brauchst du einen Freund</b><small>Lade jemanden ein oder gib einen Freundescode ein. Danach könnt ihr euch hier herausfordern.</small></span><button class="cta" data-act="friends">Freunde</button></div>`)
    +(open.length?`<p class="sect">Offen</p>`+open.map(dRow).join(""):"")
    +`<p class="sect">Neues Duell</p>`+Object.keys(DM).map(m=>`<button class="mode" data-act="new" data-id="${m}"><span class="mi">${dIcon(m)}</span><span><b>${DM[m].n}<em>${DM[m].w}</em></b><small>${DM[m].d}</small></span><i>›</i></button>`).join("")
-   +(ended.length?`<p class="sect">Letzte Duelle</p><div class="dhl">`+ended.map(hist).join("")+`</div>`:"");
+   +(ended.length?`<p class="sect">Letzte Duelle</p><div class="dhl">`+ended.slice(0,3).map(dHist).join("")+`</div>`+(ended.length>3?`<button class="dmore" data-act="all">Alle ${ended.length} Duelle anzeigen ›</button>`:""):"");
   if(html!==dDrawn){dDrawn=html;$("duelV").innerHTML=html}}
 $("duelV").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=S.duels[b.dataset.id];
-  if(a==="back")go(0);else if(a==="friends")friendsDlg();else if(a==="stats")duelStatsDlg();
+  if(a==="back")go(0);else if(a==="friends")friendsDlg();else if(a==="stats")duelStatsDlg();else if(a==="all")allDuelsDlg();
   else if(a==="new"){if(!S.code||!activeFriends().length){toast("Für ein Duell brauchst du zuerst einen Freund.",3500);friendsDlg();return}newDuelDlg(b.dataset.id)}
   else if(!D)return;
   else if(a==="inv"){D.me.acc=1;save();dPut(D).catch(()=>{});lobbyDlg(D)}
@@ -1353,28 +1359,42 @@ function newDuelDlg(m,pre){const fr=activeFriends(),last=pre||S.dl||{};let lv=la
     try{const D=await dCreate(m,lv,f);dAfter();if(DM[m].live)lobbyDlg(D);else{closeDlg();go("D:"+D.id)}}
     catch(e){if($("syncMsg"))$("syncMsg").textContent="Keine Verbindung. Bitte später noch einmal versuchen.";g.disabled=false}}}
 
-/* ----- Duell-Statistik ----- */
-function dStats(){const E=Object.values(S.duels).filter(D=>D.i&&/^[wld]$/.test(D.res||"")).sort((a,b)=>(a.fa||a.t)-(b.fa||b.t));
+/* ----- Duell-Statistik: gesamt oder gegen einen Freund (f) ----- */
+const dEnded=f=>Object.values(S.duels).filter(D=>D.i&&/^[wld]$/.test(D.res||"")&&(!f||dOpp(D)===f)).sort((a,b)=>(b.fa||b.t)-(a.fa||a.t));
+function dStats(f){const E=dEnded(f).reverse();
   let w=0,l=0,d=0,run=0,best=0,cur=0;const opp={},mode={},fast=[null,null,null];let blitz=null;
-  for(const D of E){const r=D.res,me=D.me||{},f=dOpp(D),o=opp[f]||(opp[f]={n:dName(D),w:0,l:0,d:0}),m=mode[D.m]||(mode[D.m]={w:0,l:0,d:0});
+  for(const D of E){const r=D.res,me=D.me||{},g=dOpp(D),o=opp[g]||(opp[g]={f:g,n:dName(D),w:0,l:0,d:0}),m=mode[D.m]||(mode[D.m]={w:0,l:0,d:0});
     o[r]++;m[r]++;if(r==="w"){w++;run++;best=Math.max(best,run)}else{run=0;if(r==="l")l++;else d++}
     if(D.m==="blitz"){if(!blitz||(me.ok||0)>blitz.v)blitz={v:me.ok||0,n:dName(D)}}else if(me.done&&(!fast[D.lv]||me.t<fast[D.lv].v))fast[D.lv]={v:me.t,n:dName(D),m:D.m}}
   cur=run;return{n:E.length,w,l,d,cur,best,opp,mode,fast,blitz,pct:w+l?Math.round(100*w/(w+l)):0}}
-function duelStatsDlg(){const s=dStats(),bar=(a,b)=>`<div class="db2">${a?`<i style="flex:${a}"></i>`:""}${b?`<u style="flex:${b}"></u>`:""}${a||b?"":"<u style='flex:1;opacity:.4'></u>"}</div>`;
-  const row=(t,x)=>`<div class="dsr"><span>${t}</span>${bar(x.w,x.l)}<em><b>${x.w} : ${x.l}</b>${x.d?" · "+x.d+" U":""}</em></div>`;
-  const opps=Object.values(s.opp).sort((a,b)=>b.w+b.l+b.d-(a.w+a.l+a.d)||b.w-a.w);
-  dlg(`<div class="ohead"><h3>Duell-Statistik</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+function duelStatsDlg(f){const s=dStats(f),nm=f?esc((FR[f]||{}).name||(Object.values(s.opp)[0]||{}).n||"Freund"):"",who=x=>f?"":" <small>gegen "+esc(x)+"</small>";
+  const bar=(a,b)=>`<div class="db2">${a?`<i style="flex:${a}"></i>`:""}${b?`<u style="flex:${b}"></u>`:""}${a||b?"":"<u style='flex:1;opacity:.4'></u>"}</div>`;
+  const row=(t,x,g)=>`<${g?`button data-f="${g}"`:"div"} class="dsr"><span>${t}</span>${bar(x.w,x.l)}<em><b>${x.w} : ${x.l}</b>${x.d?" · "+x.d+" U":""}</em>${g?"<i>›</i>":""}</${g?"button":"div"}>`;
+  const opps=Object.values(s.opp).sort((a,b)=>b.w+b.l+b.d-(a.w+a.l+a.d)||b.w-a.w),last=dEnded(f).slice(0,3);
+  dlg(`<div class="ohead">${f?`<button id="bk" class="bkB" aria-label="Zurück">‹</button>`:""}<h3>${f?"Gegen "+nm:"Duell-Statistik"}</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
    <div class="dst"><div class="s-kpis">
      <div class="sc s-kpi"><small>Bilanz</small><strong>${s.w} : ${s.l}</strong><span>${s.d?s.d+" unentschieden":"Siege zu Niederlagen"}</span></div>
      <div class="sc s-kpi"><small>Siegquote</small><strong>${s.pct}<u>%</u></strong><span>von ${s.w+s.l} entschiedenen</span></div>
      <div class="sc s-kpi${s.cur>1?" flame":""}"><small>Serie</small><strong>${s.cur}</strong><span>${s.cur===1?"Sieg":"Siege"} in Folge</span></div>
      <div class="sc s-kpi"><small>Duelle</small><strong>${s.n}</strong><span>längste Serie ${s.best}</span></div></div>
-   <div class="sc"><h4>Gegen wen</h4>${opps.map(o=>row(esc(o.n),o)).join("")}</div>
-   <div class="sc"><h4>Nach Modus</h4>${Object.keys(DM).map(m=>row(DM[m].n,s.mode[m]||{w:0,l:0,d:0})).join("")}</div>
-   <div class="sc wide"><h4>Bestwerte</h4><ul class="s-list">${DIFF.map((x,k)=>`<li><span>Schnellstes Rätsel · ${x}</span><b>${s.fast[k]?fmt(s.fast[k].v)+" <small>gegen "+esc(s.fast[k].n)+"</small>":"–"}</b></li>`).join("")}
-     <li><span>Bester Blitz</span><b>${s.blitz?s.blitz.v+" Felder <small>gegen "+esc(s.blitz.n)+"</small>":"–"}</b></li><li><span>Längste Siegesserie</span><b>${s.best}</b></li></ul></div></div>
-   <p class="dnote">Gezählt werden beendete Duelle. Abgelehnte und verfallene Einladungen zählen nicht.</p>`,true);
-  $("clx").onclick=closeDlg}
+   ${f?"":`<div class="sc"><h4>Gegen wen</h4><div id="dsOpp">${opps.map(o=>row(esc(o.n),o,o.f)).join("")}</div></div>`}
+   <div class="sc${f?" wide":""}"><h4>Nach Modus</h4>${Object.keys(DM).map(m=>row(DM[m].n,s.mode[m]||{w:0,l:0,d:0})).join("")}</div>
+   <div class="sc wide"><h4>Bestwerte</h4><ul class="s-list">${DIFF.map((x,k)=>`<li><span>Schnellstes Rätsel · ${x}</span><b>${s.fast[k]?fmt(s.fast[k].v)+who(s.fast[k].n):"–"}</b></li>`).join("")}
+     <li><span>Bester Blitz</span><b>${s.blitz?s.blitz.v+" Felder"+who(s.blitz.n):"–"}</b></li><li><span>Längste Siegesserie</span><b>${s.best}</b></li></ul></div>
+   ${f&&last.length?`<div class="sc wide"><h4>Letzte Duelle</h4><div class="dhl flat">${last.map(dHist).join("")}</div></div>`:""}</div>
+   <div class="row"><button id="dsAll" style="flex:1">${f?"Alle Duelle gegen "+nm:"Alle Duelle anzeigen"}</button></div>
+   ${f?"":`<p class="dnote">Tippe auf einen Gegner für die Statistik gegen ihn. Abgelehnte und verfallene Einladungen zählen nicht.</p>`}`,true);
+  $("clx").onclick=closeDlg;if($("bk"))$("bk").onclick=()=>duelStatsDlg();$("dsAll").onclick=()=>allDuelsDlg(f,f?"f":"s");
+  if($("dsOpp"))$("dsOpp").onclick=e=>{const b=e.target.closest("[data-f]");if(b)duelStatsDlg(b.dataset.f)}}
+// Alle beendeten Duelle, oben nach Freund filterbar. from: wohin „zurück“ führt (s Statistik, f Statistik des Freundes, sonst keins).
+function allDuelsDlg(f,from){const fs=[...new Set(dEnded().map(dOpp))],nm=x=>esc((FR[x]||{}).name||(dEnded(x)[0]?dName(dEnded(x)[0]):"Freund"));
+  const draw=()=>{const L=dEnded(f),[w,l]=dBil(f);
+    dlg(`<div class="ohead">${from?`<button id="bk" class="bkB" aria-label="Zurück">‹</button>`:""}<h3>Alle Duelle</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+     ${fs.length>1?`<div class="chips" id="adF"><button data-f=""${f?"":' class="on"'}>Alle</button>${fs.map(x=>`<button data-f="${x}"${f===x?' class="on"':""}>${nm(x)}</button>`).join("")}</div>`:""}
+     <p class="dnote">${L.length} ${L.length===1?"Duell":"Duelle"}${f?" gegen "+nm(f):""} · Bilanz <b>${w} : ${l}</b></p>
+     ${L.length?`<div class="dhl">${L.map(dHist).join("")}</div>`:`<p>Noch keine beendeten Duelle.</p>`}`);
+    $("clx").onclick=closeDlg;if($("bk"))$("bk").onclick=()=>duelStatsDlg(from==="f"?f:undefined);
+    if($("adF"))$("adF").onclick=e=>{const b=e.target.closest("button");if(b){f=b.dataset.f||undefined;if(from==="f")from="s";draw()}}};draw()}
 /* ----- Warteraum für Wettrennen und Blitz: Start, sobald beide da sind ----- */
 function lobbyDlg(D){const nm=dName(D),mine=D.a===D.i;clearInterval(dPoll);const L=lobby={D,seen:null,at:0,cd:-1,k:0};
   dlg(`<div class="ohead"><h3>${DM[D.m].n}</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
