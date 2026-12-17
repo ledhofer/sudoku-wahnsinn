@@ -250,7 +250,7 @@ body.duelOn #book>*:not(#duelV){display:none}body.duelOn #duelV{display:flex}
 .dopen.hot{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 9%,var(--panel))}
 .dopen>span:first-child{min-width:0}.dopen b{font-size:16px;display:block}.dopen small{display:block;color:var(--dim);font-size:13.5px;margin-top:2px;line-height:1.35}
 .dopen button{padding:10px 16px;font-size:15px;white-space:nowrap}.dopen .cta{border-radius:12px}
-.dbt{display:flex;gap:8px;align-items:center}.dopen .dno{width:38px;height:38px;padding:0;border-radius:50%;font-size:13px;color:var(--dim)}
+.dbt{display:flex;gap:8px;align-items:center}.dopen.act{grid-template-columns:1fr}.dopen.act .dbt{display:grid;grid-template-columns:1fr 1fr}.dopen.act .dbt button{padding:12px 8px;border-radius:12px}
 .tag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line2);border-radius:99px;padding:3px 9px;color:var(--dim);white-space:nowrap}
 .dhl{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
 .dhist{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;padding:11px 13px}.dhist+.dhist{border-top:1px solid var(--line)}
@@ -1302,11 +1302,11 @@ function showDuel(){showBook();document.body.classList.add("duelOn");dDrawn="";d
   const again=()=>dRefresh().then(dAfter).catch(()=>{});again();clearInterval(dListT);
   dListT=setInterval(()=>{if(!document.body.classList.contains("duelOn")){clearInterval(dListT);return}if(!document.hidden&&!lobby)again()},6000)}
 function dRow({D,p}){const nm=esc(dName(D)),me=D.me||{},op=D.op||{},md=DM[D.m].n,lv=DIFF[D.lv],mine=D.a===D.i,b=(t,cta)=>`<button class="${cta?"cta":""}" data-act="${p}" data-id="${D.id}">${t}</button>`;
-    const no=`<button class="dno" data-act="no" data-id="${D.id}" aria-label="Ablehnen" title="Ablehnen">✕</button>`;
-    if(p==="inv")return`<div class="dopen hot"><span><b>${nm} fordert dich heraus</b><small>${md} · ${lv}</small></span><span class="dbt">${no}${b("Annehmen",1)}</span></div>`;
+    const no=`<button data-act="no" data-id="${D.id}">Ablehnen</button>`;
+    if(p==="inv")return`<div class="dopen hot act"><span><b>${nm} fordert dich heraus</b><small>${md} · ${lv}</small></span><span class="dbt">${no}${b("Annehmen",1)}</span></div>`;
     if(p==="run")return`<div class="dopen hot"><span><b>${md} gegen ${nm}</b><small>${lv} · läuft gerade</small></span>${b(D.ls?"Weiterspielen":"Jetzt spielen",1)}</div>`;
     if(p==="lobby")return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · ${mine?(op.acc?nm+" hat angenommen":"noch nicht angenommen"):"wartet auf den Start"}</small></span>${b("Warteraum")}</div>`;
-    if(p==="play"){const st=D.p&&/[1-9]/.test(D.p.v||"");return`<div class="dopen${mine?"":" hot"}"><span><b>${md} ${mine?"gegen":"von"} ${nm}</b><small>${lv}${op.done?" · "+nm+" ist fertig":""}${st?" · angefangen":""}</small></span><span class="dbt">${mine||st?"":no}${b(st?"Weiterspielen":"Spielen",1)}</span></div>`}
+    if(p==="play"){const st=D.p&&/[1-9]/.test(D.p.v||"");return`<div class="dopen${mine?"":" hot"}${mine||st?"":" act"}"><span><b>${md} ${mine?"gegen":"von"} ${nm}</b><small>${lv}${op.done?" · "+nm+" ist fertig":""}${st?" · angefangen":""}</small></span><span class="dbt">${mine||st?"":no}${b(st?"Weiterspielen":"Spielen",1)}</span></div>`}
     return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · Du: ${D.m==="blitz"?(me.ok||0)+" Felder":fmt(me.t||0)} · ${nm} ${D.m==="time"?"hat noch nicht gespielt":"spielt noch"}</small></span><span class="tag">wartet</span></div>`}
 function dDraw(){const [w,l]=dBil(),ok=S.code&&activeFriends().length,ord={inv:0,run:1,lobby:2,play:3,wait:4};
   const open=dOpen().map(D=>({D,p:dPhase(D)})).sort((a,b)=>ord[a.p]-ord[b.p]||b.D.t-a.D.t);
