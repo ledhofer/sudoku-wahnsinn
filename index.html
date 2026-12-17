@@ -232,6 +232,53 @@ aside .meter i{width:calc(100%*var(--heat))}
 #doneBox b{color:var(--accent2);letter-spacing:3px;font-size:20px;display:block}
 .link{border:0;font-size:13px;color:var(--dim);text-decoration:underline;padding:4px;align-self:center}
 
+/* ---------- Duell ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .day{padding:12px 8px;min-width:0}
+#duelBtn{position:relative}
+#duelBtn.todo::after{content:"";position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 25%,transparent)}
+#duelV{display:none;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
+body.duelOn #book>*:not(#duelV){display:none}body.duelOn #duelV{display:flex}
+#duelV .sect{margin:10px 0 -4px 4px}
+.dvh{display:flex;align-items:center;gap:14px;margin-bottom:2px}.dvh button{padding:9px 14px;font-size:15px}
+.dvh h2{font-size:28px;letter-spacing:.08em;text-transform:uppercase;line-height:1}.dvh p{margin-left:auto;font-size:13.5px;color:var(--dim)}.dvh p b{color:var(--fg);font-size:16px;font-variant-numeric:tabular-nums;margin-left:4px}
+.mode{display:grid;grid-template-columns:46px 1fr auto;gap:13px;align-items:center;padding:14px 13px;border-radius:16px;background:var(--panel);text-align:left;width:100%}
+.mode b{font-size:17.5px;display:block}.mode small{display:block;color:var(--dim);font-size:13.5px;line-height:1.4;margin-top:3px;font-weight:400}
+.mode em{font-style:normal;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-left:9px;vertical-align:2px}
+.mode .mi{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.mode .mi svg{width:24px;height:24px}.mode>i{font-style:normal;font-size:20px;color:var(--dim)}
+.dopen{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 13px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.dopen.hot{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 9%,var(--panel))}
+.dopen>span:first-child{min-width:0}.dopen b{font-size:16px;display:block}.dopen small{display:block;color:var(--dim);font-size:13.5px;margin-top:2px;line-height:1.35}
+.dopen button{padding:10px 16px;font-size:15px;white-space:nowrap}.dopen .cta{border-radius:12px}
+.dbt{display:flex;gap:8px;align-items:center}.dopen .dno{width:38px;height:38px;padding:0;border-radius:50%;font-size:13px;color:var(--dim)}
+.tag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line2);border-radius:99px;padding:3px 9px;color:var(--dim);white-space:nowrap}
+.dhl{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.dhist{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;padding:11px 13px}.dhist+.dhist{border-top:1px solid var(--line)}
+.dhist i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;border:1px solid var(--line2);color:var(--dim)}
+.dhist i.rw{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.dhist b{font-size:15.5px;display:block}.dhist small{color:var(--dim);font-size:13px}
+.gg{display:flex;flex-direction:column;gap:8px}
+.gg button{display:grid;grid-template-columns:20px 1fr auto;gap:11px;align-items:center;padding:13px 12px;border-radius:14px;text-align:left;width:100%;font-size:16px}
+.gg button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}.gg small{color:var(--dim);font-size:13px}
+.gg u{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);display:block}.gg .on u{border-color:var(--accent);background:radial-gradient(var(--accent) 45%,transparent 50%)}
+.dnote{font-size:13.5px;color:var(--dim);line-height:1.45}
+.lob{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}.lob>i{font-style:normal;font-size:12px;letter-spacing:.16em;color:var(--dim)}
+.lp{border:1px dashed var(--line2);border-radius:16px;padding:16px 8px;text-align:center;opacity:.65;transition:opacity .3s,background .3s,border-color .3s;min-width:0}
+.lp.on{border:1px solid var(--accent);opacity:1;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.lp b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lp small{color:var(--dim);font-size:13px}.lp.on small{color:var(--accent)}
+#lobN{font-size:96px;font-weight:900;line-height:1;text-align:center;color:var(--accent);font-variant-numeric:tabular-nums}
+#lobN.pop{animation:cnt-in .7s cubic-bezier(.2,1.4,.4,1)}@keyframes cnt-in{0%{scale:2.2;opacity:0}}
+#duelBar{display:none}
+body.inDuel #duelBar:not([hidden]){display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;width:100%;max-width:760px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 6px;font-size:12.5px;letter-spacing:.05em}
+#duelBar>div{display:flex;flex-direction:column;gap:4px;min-width:0}#duelBar>div:last-child{text-align:right}
+#duelBar>div>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#duelBar u{text-decoration:none}#duelBar b{font-variant-numeric:tabular-nums;font-size:14px}
+#duelBar s{display:block;height:7px;border-radius:9px;background:var(--line);overflow:hidden;text-decoration:none}
+#duelBar s i{display:block;height:100%;width:0;border-radius:9px;background:var(--accent);transition:width .6s}#duelBar>div:last-child s i{background:var(--accent2);margin-left:auto}
+#duelBar>em{font-style:normal;font-size:11px;color:var(--dim);letter-spacing:.14em}
+#tGive{display:none}body.inDuel #tGive{display:block;grid-column:span 2}body.inDuel #tCheck,body.inDuel #tHint,body.inDuel #restart{display:none}
+@media(max-width:599px){body.inDuel aside .meter{display:none}}
+@media (max-height:540px) and (orientation:landscape){body.inDuel{--size:min(calc(100vh - 98px),50vw)}body.inDuel #duelBar:not([hidden]){padding-bottom:2px}}
+
 /* ---------- Overlays ---------- */
 .ovl{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;
   background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(6px);text-align:center}
@@ -469,7 +516,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
         <div class="split" id="split"></div>
       </div>
       <div class="heroBtns"><button class="cta" id="cont">Weiterspielen<small id="contSub"></small></button>
-        <button class="day" id="dayBtn">Tagesrätsel<small id="daySub"></small></button></div>
+        <div class="duo"><button class="day" id="dayBtn">Tagesrätsel<small id="daySub"></small></button><button class="day" id="duelBtn">Duell<small id="duelSub"></small></button></div></div>
     </div>
     <p class="warn" id="hint" hidden>Dein Fortschritt liegt bisher nur auf diesem Gerät. Tippe oben auf <span class="lgT">den Knopf</span><span class="shT">„Geräte“</span>, dann ist er gesichert und du kannst überall weiterspielen.</p>
     <p class="warn" id="warn" hidden>Hinweis: In dieser Vorschau kann der Browser nichts speichern. Der Fortschritt hält nur, bis der Tab geschlossen wird.</p>
@@ -478,6 +525,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
     </div>
     <div id="grid"></div>
     <p class="legend">Jede Seite ist eine eigene Welt mit eigenen Farben und Effekten. Punkte zeigen die Stufe: ein Punkt Leicht, zwei Mittel, drei Schwer. Es sind immer die nächsten drei ungelösten Seiten offen, damit dich eine harte Seite nicht aufhält. Wie im Rätselheft sagt dir niemand, ob eine Ziffer stimmt. Ein „Hinweis“ wird immer gezählt, „Prüfen“ nur, wenn es Fehler findet. Wie viele Hinweise du gebraucht hast, siehst du, wenn du eine gelöste Seite öffnest.</p>
+    <div id="duelV"></div>
   </section>
 
   <section id="page">
@@ -486,11 +534,12 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
       <div class="ptitle"><strong id="pNo"></strong><span class="badge" id="pDiff"></span><span id="pWorld"></span></div>
       <div class="nav"><button id="gear" aria-label="Optionen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="prev" aria-label="Vorherige Seite">‹</button><button id="next" aria-label="Nächste Seite">›</button></div>
     </header>
+    <div id="duelBar" hidden><div><span>Du · <b id="dbMe">0</b> von <u id="dbAll1"></u></span><s><i id="dbMeB"></i></s></div><em>VS</em><div><span><span id="dbOpN"></span> · <b id="dbOp">0</b> von <u id="dbAll2"></u></span><s><i id="dbOpB"></i></s></div></div>
     <main>
       <div class="stage"><div class="tilt" id="tilt"><div class="disk"></div><div class="board" id="board"></div></div></div>
       <aside>
         <div class="stats">
-          <div><small>Zeit</small><strong id="time">00:00</strong></div>
+          <div><small id="timeL">Zeit</small><strong id="time">00:00</strong></div>
           <div><small>Flow</small><strong id="combo">×0</strong></div>
           <div><small id="eLabel">Hinweise</small><strong id="errs">0</strong></div>
         </div>
@@ -498,7 +547,7 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
         <div id="doneBox"></div>
         <div class="tools">
           <button id="tNotes" title="Kleine Merkziffern eintragen (Taste N)">Notizen</button><button id="tErase" title="Feld leeren (Entf)">Radieren</button><button id="tUndo" title="Letzten Schritt zurücknehmen (Strg+Z)">Zurück</button>
-          <button id="tCheck" title="Falsche Felder markieren. Zählt nur als Hinweis, wenn es Fehler findet">Prüfen</button><button id="tHint" title="Zeigt das nächste Feld, das sich logisch ergibt. Noch einmal tippen trägt die Ziffer ein. Zählt zusammen als ein Hinweis">Hinweis</button><button id="tOpt">Optionen</button>
+          <button id="tCheck" title="Falsche Felder markieren. Zählt nur als Hinweis, wenn es Fehler findet">Prüfen</button><button id="tHint" title="Zeigt das nächste Feld, das sich logisch ergibt. Noch einmal tippen trägt die Ziffer ein. Zählt zusammen als ein Hinweis">Hinweis</button><button id="tGive">Aufgeben</button><button id="tOpt">Optionen</button>
         </div>
         <div class="pad" id="pad"></div>
         <div id="links"><button class="link" id="restart">Seite neu starten</button><button class="link" id="optLink">Optionen</button></div>
@@ -598,7 +647,7 @@ const note=k=>262*Math.pow(2,SCALE[Math.min(k,SCALE.length-1)]/12);
 /* ---------- Buch-Ansicht ---------- */
 const LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const CHECK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
-function showBook(){stopTimer();fin=0;FE=0;prT=0;document.body.classList.remove("hot");document.body.style.setProperty("--pr",0);document.body.dataset.view="book";const fr=frontier(),done=[0,0,0];let stars=0,solved=0;
+function showBook(){stopTimer();duel=null;document.body.classList.remove("inDuel");fin=0;FE=0;prT=0;document.body.classList.remove("hot");document.body.style.setProperty("--pr",0);document.body.dataset.view="book";const fr=frontier(),done=[0,0,0];let stars=0,solved=0;
   applyTheme(themeOf(fr));document.body.style.setProperty("--heat",0);
   let html="";
   for(let n=1;n<=N;n++){const d=BOOK[n-1][2],T=themeOf(n),p=S.pages[n],dn=isDone(n),s=dn?"done":unlocked(n)?"open":"lock";
@@ -615,7 +664,7 @@ function showBook(){stopTimer();fin=0;FE=0;prT=0;document.body.classList.remove(
   {const k=today(),D=dayPuzzle(k),x=S.daily[k]||{},st=streak();
    $("daySub").textContent=dayLabel(k)+" · "+DIFF[D.d]+(x.done?" · gelöst in "+fmt((x.r||[x.bt||0])[0]):/[1-9]/.test(x.v||"")?" · angefangen":"")+(st>0?" · Serie "+st:"")}
   if(S.pub&&Date.now()-frAt>120000){frAt=Date.now();loadFriends().catch(()=>{})}
-  syncLabel();$("warn").hidden=canSave;
+  syncLabel();$("warn").hidden=canSave;dSub();
   scrollTo(0,0)}
 $("grid").onclick=e=>{const t=e.target.closest(".tile");if(!t)return;const n=+t.dataset.n;
   if(unlocked(n))go(n);else{fxClass(t,"shakeT",300);tone(110,.15,.1,0,"sawtooth")}};
@@ -711,7 +760,7 @@ function askName(){dlg(`<h3>Wem gehört dieses Buch?</h3><p>300 Seiten, jede ein
   $("nmOk").onclick=ok;$("nm").onkeydown=e=>{if(e.key==="Enter")ok()};$("nmCode").onclick=()=>{S.name=$("nm").value.trim()||S.name;FIREBASE?acctDlg():codeDlg(true)};$("nm").focus()}
 const navRow=(id,t,d,cls)=>`<button class="opt nav${cls?" "+cls:""}" id="${id}"><span>${t}${d?`<small>${d}</small>`:""}</span><i>›</i></button>`;
 function optDlg(){const o=(k,t,d)=>`<label class="opt"><span>${t}<small>${d}</small></span><input type="checkbox" data-k="${k}" ${(k==="snd"?S.snd:S.set[k])?"checked":""}></label>`;
-  const onPage=document.body.dataset.view==="page"&&!document.body.classList.contains("viewing");
+  const onPage=document.body.dataset.view==="page"&&!document.body.classList.contains("viewing")&&!duel;
   dlg(`<div class="ohead"><h3>Optionen</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
    <p class="sect">Spiel</p><div class="card">`
    +o("check","Fehler sofort anzeigen","Falsche Ziffern werden abgewiesen und gezählt.")
@@ -785,7 +834,7 @@ async function sync(){if(!linked())return;if(syncing){syncAgain=true;return}sync
   try{let ch=false;dirty=false;const was=S.code,got=await pullAll();if(S.code!==was){syncing=false;return}for(const R of got){if(absorb(R))ch=true;stampName();if(adoptName(R))ch=true}
     save();await pushAll();syncState="ok";lastSync=Date.now();
     if(S.code){try{if(Date.now()-inAt>300000){inAt=Date.now();if(await readInbox()){ch=true;save();await pushAll()}}await publish()}catch(e){}register().catch(()=>{})}
-    if(ch){if(document.body.dataset.view==="page"){const q=daily?S.daily[daily]:S.pages[cur];if(q!==P)daily?openDaily():openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
+    if(ch){if(document.body.dataset.view==="page"){const q=daily?S.daily[daily]:S.pages[cur];if(!duel&&q!==P)daily?openDaily():openPage(cur)}else if(!$("dlg").classList.contains("on"))showBook()}}
   catch(e){syncState="err";dirty=true}
   syncing=false;syncLabel();if(syncAgain){syncAgain=false;queueSync(1500)}}
 function queueSync(ms=2500){dirty=true;if(!linked())return;clearTimeout(syncT);syncT=setTimeout(sync,ms)}
@@ -819,7 +868,7 @@ async function loginCode(raw,name){const c=normCode(raw);if(c.length===8)return"
     // Hat dieses Gerät schon ein anderes Buch, wird gewechselt statt gemischt: sonst landet der eigene Fortschritt im Buch des anderen.
     const emptyBook0=emptyBook(),old=S.code||S.was||"",other=!!old&&old!==c,keep=S.name==="Gast"?"":S.name;
     if(other){if(!emptyBook()&&!await ask("Zu diesem Buch wechseln?","Dieses Gerät spielt gerade im Buch mit dem Code "+showCode(old)+". Wechselst du, öffnet sich hier das andere Buch. "+(S.code?"Dein jetziges Buch bleibt unter seinem Code gesichert, notiere ihn dir vorher.":"Du bist dort abgemeldet: Was du seitdem gespielt hast, geht dabei verloren."),"Buch wechseln"))return"Abgebrochen. Du bleibst in deinem Buch.";
-      clearTimeout(syncT);if(S.code)await pushRemote(S.code);S.pages={};S.daily={};S.friends={};S.pub=0;S.last=1;S.rz=0;lastPub="";inAt=0;frAt=0;S.name="";S.nu=0;S.ln=""}
+      clearTimeout(syncT);if(S.code)await pushRemote(S.code);S.pages={};S.daily={};S.friends={};S.duels={};S.pub=0;S.last=1;S.rz=0;lastPub="";inAt=0;frAt=0;S.name="";S.nu=0;S.ln=""}
     absorb(R);if(Object.keys(S.friends).length)S.pub=1;S.code=c;delete S.noCode;delete S.was;syncState="ok";if(S.name==="Gast"){S.name="";S.nu=0;S.ln=""}if(!adoptName(R))S.name=other?(name||keep):(S.name||name||"");if(!S.name)S.name="Gast";save();await pushRemote(c);
     stopTimer();P=null;closeDlg();if(location.hash.length>2)history.replaceState(null,"",location.pathname+"#/");showBook();
     toast(other&&!emptyBook0?"Buch gewechselt.":"Angemeldet. Dein Buch ist geladen.");inAt=0;queueSync(300);pendingFriend();return""}
@@ -996,19 +1045,20 @@ const padBtns=[];for(let n=1;n<=9;n++){const b=document.createElement("button");
 {const b=document.createElement("button");b.id="padErase";b.setAttribute("aria-label","Feld leeren");b.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>';b.onclick=()=>erase();$("pad").appendChild(b)}
 const UNITS=[];for(let k=0;k<9;k++){const a=[0,1,2,3,4,5,6,7,8];UNITS.push(a.map(c=>k*9+c),a.map(r=>r*9+k),a.map(j=>((k/3|0)*3+(j/3|0))*9+(k%3)*3+j%3))}
 let daily="",cur=0,P=null,SOL="",val=[],given=[],notes=[],wrong=new Set(),undo=[],sel=40,flow=0,lastPlace=0,bad=null,notesMode=false,timer=0,preview=false;
-const full=()=>val.every(v=>v),solved=()=>val.every((v,i)=>v===+SOL[i]),locked=()=>!!(P&&P.done&&solved());
+const full=()=>val.every(v=>v),solved=()=>val.every((v,i)=>v===+SOL[i]),locked=()=>!!(P&&P.done&&(solved()||duel));
 const unitsOf=i=>UNITS.filter(u=>u.includes(i));
-function persist(){P.v=val.map((v,i)=>given[i]?0:v).join("");if(notes.some(x=>x))P.n=notes.slice();else delete P.n;P.u=Date.now();save();queueSync()}
+function persist(){P.v=val.map((v,i)=>given[i]?0:v).join("");if(notes.some(x=>x))P.n=notes.slice();else delete P.n;P.u=Date.now();if(duel)duel.dirty=1;save();queueSync()}
 function startBoard(pz,sol){SOL=sol;const fin=P.done&&!P.v;
   for(let i=0;i<81;i++){given[i]=pz[i]!=="0";val[i]=given[i]?+pz[i]:fin?+sol[i]:+(P.v||"")[i]||0;notes[i]=(P.n&&P.n[i])||0}
   wrong.clear();undo=[];flow=0;bad=null;notesMode=false;hint=null;hintPaid=-1;sel=val.findIndex(v=>!v);if(sel<0)sel=40;
   document.body.dataset.view="page";$("eLabel").textContent=S.set.check?"Fehler":"Hinweise";
+  document.body.classList.toggle("inDuel",!!duel);$("timeL").textContent="Zeit";$("back").lastElementChild.textContent=duel?"Duell":"Buch";
   render();startTimer();scrollTo(0,0)}
-function openPage(n){fin=0;FE=0;daily="";cur=n;P=pg(n);S.last=n;save();applyTheme(themeOf(n));
+function openPage(n){duel=null;fin=0;FE=0;daily="";cur=n;P=pg(n);S.last=n;save();applyTheme(themeOf(n));
   $("pNo").textContent=`Seite ${n}`;$("pDiff").textContent=DIFF[BOOK[n-1][2]];$("pWorld").textContent=TH.W.name;
   $("prev").disabled=preview?n<=1:!adj(n,-1);$("next").disabled=preview?n>=N:!adj(n,1);
   startBoard(BOOK[n-1][0],BOOK[n-1][1])}
-function openDaily(){fin=0;FE=0;const k=today(),D=dayPuzzle(k);daily=k;cur=0;P=S.daily[k]||(S.daily[k]={v:"0".repeat(81),t:0,e:0});applyTheme(themeOf(D.theme));
+function openDaily(){duel=null;fin=0;FE=0;const k=today(),D=dayPuzzle(k);daily=k;cur=0;P=S.daily[k]||(S.daily[k]={v:"0".repeat(81),t:0,e:0});applyTheme(themeOf(D.theme));
   $("pNo").textContent="Tagesrätsel";$("pDiff").textContent=DIFF[D.d];$("pWorld").textContent=dayLabel(k)+" · "+TH.W.name;
   $("prev").disabled=$("next").disabled=true;startBoard(D.p,D.s)}
 function render(popAt){const sr=sel/9|0,sc=sel%9,sv=val[sel],cnt=Array(10).fill(0),dup=new Set();
@@ -1030,7 +1080,8 @@ function render(popAt){const sr=sel/9|0,sc=sel%9,sv=val[sel],cnt=Array(10).fill(
   const db=$("doneBox"),ok=solved();db.style.display=(ok&&P.done)||(full()&&!ok)?"block":"none";
   const view=ok&&!!P.done&&!daily;document.body.classList.toggle("viewing",view);
   if(ok&&P.done){const fl=friendLine();db.innerHTML=`<b>✓</b>Gelöst in ${fmt(P.bt||P.t)} · ${P.e?P.e+(S.set.check?" Fehler":P.e===1?" Hinweis":" Hinweise"):"ohne Hinweis"}${view?"<small>Abgeschlossen. Diese Seite ist nur noch zum Ansehen.</small>":""}${fl?"<small>"+esc(fl)+"</small>":""}`}
-  else if(full())db.innerHTML=`Alles ausgefüllt, aber noch nicht richtig.<br><button id="showWrong">Fehler zeigen</button>`}
+  else if(full())db.innerHTML=`Alles ausgefüllt, aber noch nicht richtig.<br><button id="showWrong">Fehler zeigen</button>`;
+  if(duel)dRender()}
 $("doneBox").onclick=e=>{if(e.target.id==="showWrong")check()};
 function showFlow(){$("combo").textContent="×"+flow;document.body.style.setProperty("--heat",Math.min(flow/12,1))}
 function fxClass(el,cls,ms){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)}
@@ -1042,7 +1093,7 @@ function input(n){if(given[sel]||locked())return;
   if(notesMode){if(val[sel])return;snap();notes[sel]^=1<<n;tone(880,.04,.05);persist();render();return}
   place(n)}
 function place(n,hint){const ok=n===+SOL[sel];
-  if(S.set.check&&!ok&&!hint){P.e++;flow=0;bad={i:sel,n};render();errorFx(sel);persist();const at=cur;
+  if(S.set.check&&!duel&&!ok&&!hint){P.e++;flow=0;bad={i:sel,n};render();errorFx(sel);persist();const at=cur;
     setTimeout(()=>{bad=null;if(cur===at&&document.body.dataset.view==="page")render()},650);return}
   if(val[sel]===n&&!hint){erase();return}
   snap();val[sel]=n;wrong.delete(sel);notes[sel]=0;const groups=unitsOf(sel);groups.flat().forEach(i=>notes[i]&=~(1<<n));
@@ -1050,7 +1101,7 @@ function place(n,hint){const ok=n===+SOL[sel];
   if(window.hintOff)hintOff(sel);
   tone(note(Math.min(flow,10)),.14);if(navigator.vibrate)navigator.vibrate(8);render(sel);burst(...center(sel),26,5);persist();
   let k=0;groups.forEach(g=>{if(new Set(g.map(i=>val[i]).filter(Boolean)).size===9)setTimeout(()=>lineFx(g),k++*260)});
-  if(solved())setTimeout(win,700+k*260)}
+  if(solved())setTimeout(()=>duel?dEnd("win"):win(),700+k*260)}
 function erase(){if(given[sel]||locked()||(!val[sel]&&!notes[sel]))return;snap();val[sel]=0;notes[sel]=0;wrong.delete(sel);tone(200,.06,.05);persist();render()}
 function undoStep(){const u=undo.pop();if(!u||locked())return;val[u.i]=u.v;notes=u.n;wrong.delete(u.i);sel=u.i;tone(240,.06,.05);persist();render()}
 function check(){if(locked())return;const w=[];for(let i=0;i<81;i++)if(!given[i]&&val[i]&&val[i]!==+SOL[i])w.push(i);
@@ -1075,7 +1126,7 @@ function win(){if(P.done&&!P.v)return;stopTimer();const st=P.e===0?3:P.e<=2?2:1,
   [0,4,7,12,16,19,24].forEach((s,k)=>tone(262*Math.pow(2,s/12),.3,.12,k*.09));
   const all=!daily&&frontier()===N&&isDone(N);
   if(daily)for(const k of Object.keys(S.daily).sort().slice(0,-60))delete S.daily[k];
-  $("winT").textContent=all&&first?"BUCH GELÖST":"GELÖST";
+  $("winNext").textContent="Umblättern ›";$("winBook").textContent="Zum Buch";$("winT").textContent=all&&first?"BUCH GELÖST":"GELÖST";
   const sk=daily?streak():0,hw=S.set.check?"Fehler":"Hinweis";$("winTime").textContent=fmt(P.t);
   $("winChips").innerHTML=`<span>${daily?"Tagesrätsel "+dayLabel(daily):"Seite "+cur+" · "+DIFF[BOOK[cur-1][2]]}</span>`+(P.e?`<span>${P.e} ${hw}${P.e>1&&!S.set.check?"e":""}</span>`:`<span class="hot">Ohne ${hw}</span>`)+(daily?`<span>Serie ${sk} ${sk===1?"Tag":"Tage"}</span>`:"");
   const nx=daily?0:nextOpen();$("winNext").style.display=nx?"":"none";$("winRank").style.display=daily||activeFriends().length?"":"none";
@@ -1132,10 +1183,10 @@ const FINALE={
 };
 function finale(){fin=performance.now();parts=[];(FINALE[TH.W.id]||FINALE.neon)()}
 function nextOpen(){for(let n=cur+1;n<=N;n++)if(!isDone(n)&&unlocked(n))return n;for(let n=1;n<cur;n++)if(!isDone(n))return n;return 0}
-$("winNext").onclick=()=>{$("win").classList.remove("on");go(nextOpen())};
-$("winBook").onclick=()=>{$("win").classList.remove("on");go(0)};
+$("winNext").onclick=()=>{$("win").classList.remove("on");if(duel){dRematch(duel);return}go(nextOpen())};
+$("winBook").onclick=()=>{$("win").classList.remove("on");go(duel?"D":0)};
 $("winRank").onclick=()=>{const t=daily?"day":"book";$("win").classList.remove("on");go(0);setTimeout(()=>friendsDlg(t),700)};
-$("back").onclick=()=>go(0);$("prev").onclick=()=>go(preview?cur-1:adj(cur,-1));$("next").onclick=()=>go(preview?cur+1:adj(cur,1));
+$("back").onclick=()=>go(duel?"D":0);$("prev").onclick=()=>go(preview?cur-1:adj(cur,-1));$("next").onclick=()=>go(preview?cur+1:adj(cur,1));
 /* ---------- Tipp: sucht den nächsten Schritt, der sich logisch ergibt ---------- */
 let hint=null,hintPaid=-1;
 const PEERS=cells.map((_,i)=>[...new Set(UNITS.filter(u=>u.includes(i)).flat())].filter(j=>j!==i)),UN=["dieser Reihe","dieser Spalte","diesem Block"],bits=m=>{let n=0;for(;m;m&=m-1)n++;return n};
@@ -1179,13 +1230,196 @@ $("optLink").onclick=optDlg;$("gear").onclick=optDlg;$("tErase").onclick=erase;$
 $("tHint").onclick=giveHint;
 $("restart").onclick=async()=>{const n=cur,dk=daily;if(locked()&&!dk)return;if(!await ask("Seite neu starten?","Alle Ziffern und Notizen "+(dk?"im Tagesrätsel":"auf Seite "+n)+" werden gelöscht und die Zeit beginnt bei null. "+(dk?"Für die Rangliste zählt dein erstes Ergebnis.":"Die Bestzeit bleibt erhalten."),"Neu starten",true)||cur!==n||daily!==dk)return;
   P.v="0".repeat(81);delete P.n;P.t=0;P.e=0;P.u=Date.now();save();queueSync();dk?openDaily():openPage(cur)};
-function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
+function startTimer(){stopTimer();timer=setInterval(()=>{if(duel&&dTick())return;if(document.hidden||locked()||$("dlg").classList.contains("on"))return;P.t++;$("time").textContent=fmt(P.t);if(P.t%5===0)save();
   if(flow>0&&Date.now()-lastPlace>4000){flow--;lastPlace=Date.now();showFlow()}},1000)}
 function stopTimer(){clearInterval(timer);timer=0;if(P)save()}
 
+/* ---------- Duell ----------
+   Ohne eigenen Server: Jedes Duell hat drei Einträge im Speicherdienst.
+   "d-<Nr>" (Modus, Stufe, Spieler; schreibt nur der Herausforderer), "d-<Nr>-<Freundescode>" je Spieler (Stand; schreibt nur
+   dieser Spieler) und "di-<Freundescode>" (Liste der Duell-Nummern eines Spielers). Jedes Gerät misst die Zeit ab dem eigenen
+   Start, die Uhren müssen also nicht übereinstimmen. Das Rätsel ergibt sich aus der Duell-Nummer und zählt nicht zum Buch. */
+const DM={race:{n:"Wettrennen",live:1,w:"gleichzeitig",d:"Gleiches Rätsel, gleicher Start. Du siehst, wie weit dein Gegner ist. Wer zuerst fertig ist, gewinnt."},
+  time:{n:"Zeit-Duell",w:"jederzeit",d:"Gleiches Rätsel, aber jeder spielt, wann er will. Die bessere Zeit gewinnt."},
+  blitz:{n:"Blitz",live:1,w:"gleichzeitig",d:"Fünf Minuten, ein Rätsel. Wer am Ende mehr richtige Felder hat, gewinnt."}},BLITZ=300;
+const DIC={race:'<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',blitz:'<path d="M13 2 5 13.5h6L10 22l9-12h-6z"/>'};
+const dIcon=m=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIC[m]}</svg>`;
+let duel=null,duelMe="",dPoll=0,dListT=0,lobby=null,dDrawn="";const dQ=new Map();
+if(!S.duels||typeof S.duels!=="object"||Array.isArray(S.duels))S.duels={};
+if(S.code)pubOf(S.code).then(f=>{duelMe=f}).catch(()=>{});
+// Wie beim Tagesrätsel: ein Buchrätsel der Stufe nehmen und verwürfeln.
+function duelPuzzle(id,d){let seed=hashStr("duell"+id);
+  const r=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},pool=[];BOOK.forEach((x,i)=>{if(x[2]===d)pool.push(i)});
+  const src=BOOK[pool[r()*pool.length|0]],perm=sh([1,2,3,4,5,6,7,8,9]),line=()=>{const o=[];for(const x of sh([0,1,2]))for(const y of sh([0,1,2]))o.push(x*3+y);return o},rows=line(),cols=line(),tr=r()<.5;
+  let pz="",sol="";for(let i=0;i<81;i++){let a=rows[i/9|0],b=cols[i%9];if(tr)[a,b]=[b,a];const j=a*9+b;pz+=src[0][j]==="0"?"0":perm[src[0][j]-1];sol+=perm[src[1][j]-1]}
+  return{p:pz,s:sol}}
+const dOpp=D=>D.a===D.i?D.b:D.a,dName=D=>(FR[dOpp(D)]||{}).name||(D.a===D.i?D.bn:D.an)||"Freund";
+const dKey=(D,f)=>"d-"+D.id+"-"+f;
+// Schreibt den eigenen Stand. Aufträge laufen nacheinander, damit kein älterer Stand einen neueren überholt.
+function dPut(D){const p=(dQ.get(D.id)||Promise.resolve()).catch(()=>{}).then(()=>{D.me.u=Date.now();return kv.put(dKey(D,D.i),D.me)});dQ.set(D.id,p);return p}
+function dCount(){let n=0,ok=0,all=0;for(let i=0;i<81;i++){if(given[i])continue;all++;if(val[i]){n++;if(val[i]===+SOL[i])ok++}}return{n,ok,all}}
+// Ergebnis aus beiden Ständen: w gewonnen, l verloren, d unentschieden, n abgelehnt, x verfallen, "" noch offen.
+function dRes(D){if(D.res)return D.res;const me=D.me||{},op=D.op||{},now=Date.now();
+  if(me.x||op.x)return"x";if(me.no||op.no)return"n";
+  if(me.gu&&op.gu)return"d";if(me.gu)return"l";if(op.gu)return"w";
+  if(D.m==="blitz"){if(me.done&&(op.done||(D.fa&&now-D.fa>6e5))){const a=me.ok||0,b=op.ok||0,s=me.t||BLITZ,t=op.t||BLITZ;return a>b?"w":a<b?"l":s<t?"w":s>t?"l":"d"}}
+  else{if(me.done&&op.done)return me.t<op.t?"w":me.t>op.t?"l":"d";if(D.m==="race"&&me.done&&D.fa&&now-D.fa>18e5)return"w"}
+  if(now-D.t>(DM[D.m].live&&!D.ls&&!me.go&&!op.go?864e5:6048e5))return"x";
+  return""}
+// Wo ein offenes Duell gerade steht: inv Einladung an mich, lobby Warteraum, run läuft, play spielbar, wait warte auf Gegner.
+function dPhase(D){const me=D.me||{},op=D.op||{};if(dRes(D))return"end";
+  if(!DM[D.m].live)return me.done?"wait":"play";
+  if(me.done)return"wait";if(D.ls||me.go||op.go)return"run";
+  return D.b===D.i&&!me.acc?"inv":"lobby"}
+const dOpen=()=>Object.values(S.duels).filter(D=>D.i&&!dRes(D));
+function dBil(f){let w=0,l=0;for(const D of Object.values(S.duels)){if(!D.i||(f&&dOpp(D)!==f))continue;const r=dRes(D);if(r==="w")w++;else if(r==="l")l++}return[w,l]}
+async function dRefresh(){if(!S.code)return;const me=duelMe=await pubOf(S.code);let ids=await kv.get("di-"+me);
+  ids=(Array.isArray(ids)?ids:[]).filter(x=>typeof x==="string"&&/^[A-Z0-9]{10}$/.test(x)).slice(-60);
+  await Promise.all(ids.map(async id=>{let D=S.duels[id];if(D&&D.res)return;
+    try{if(!D){const m=await kv.get("d-"+id);if(!m||m.id!==id||(m.a!==me&&m.b!==me)||!DM[m.m])return;
+        D={id,m:m.m,lv:Math.min(2,Math.max(0,+m.lv||0)),a:m.a,b:m.b,an:String(m.an||"").slice(0,20),bn:String(m.bn||"").slice(0,20),t:+m.t||Date.now(),i:me}}
+      if(D.i!==me)return;
+      if(!D.me){const s=await kv.get(dKey(D,me));D.me=s&&typeof s==="object"?s:{}}
+      const o=await kv.get(dKey(D,dOpp(D)));D.op=o&&typeof o==="object"?o:D.op||{};S.duels[id]=D;const r=dRes(D);if(r)D.res=r}catch(e){}}));
+  const all=Object.values(S.duels),old=all.filter(D=>D.res||D.i!==me).sort((a,b)=>b.t-a.t);
+  for(const D of old.slice(40))delete S.duels[D.id];for(const D of old)if(D.res){delete D.p;delete D.dirty}
+  save()}
+function dSub(){const o=dOpen(),inv=o.filter(D=>dPhase(D)==="inv").length,run=o.filter(D=>dPhase(D)==="run").length,pl=o.filter(D=>dPhase(D)==="play").length;
+  $("duelSub").textContent=inv?(inv===1?"1 Einladung":inv+" Einladungen"):run?"Ein Duell läuft":pl?(pl===1?"1 Duell offen":pl+" Duelle offen"):"Fordere Freunde heraus";
+  $("duelBtn").classList.toggle("todo",!!(inv||run||pl))}
+// Nach jedem Abgleich: Knopf im Buch auffrischen, neue Einladungen melden, Abteil neu zeichnen.
+function dAfter(){dSub();let said=false;for(const D of dOpen())if(!D.seen&&D.b===D.i){D.seen=1;if(!said&&!duel&&!lobby){said=true;toast(dName(D)+" fordert dich heraus: "+DM[D.m].n,5000);tone(660,.12,.1);tone(880,.16,.1,.12)}}
+  if(said)save();if(document.body.classList.contains("duelOn"))dDraw()}
+async function dCreate(m,lv,f){if(!await ensurePub())throw new Error("net");const me=duelMe=await pubOf(S.code),id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>A32[x%32]).join("");
+  const D={id,m,lv,a:me,b:f,an:(S.name||"Gast").slice(0,20),bn:((FR[f]||{}).name||"Freund").slice(0,20),t:Date.now()};
+  await kv.put("d-"+id,{v:1,...D});
+  await Promise.all([me,f].map(async x=>{const a=await kv.get("di-"+x);await kv.put("di-"+x,[...(Array.isArray(a)?a:[]).filter(y=>y!==id).slice(-59),id])}));
+  D.i=me;D.me={};D.op={};D.seen=1;S.duels[id]=D;S.dl={lv,f};save();return D}
+
+/* ----- Abteil ----- */
+function showDuel(){showBook();document.body.classList.add("duelOn");dDrawn="";dDraw();scrollTo(0,0);
+  const again=()=>dRefresh().then(dAfter).catch(()=>{});again();clearInterval(dListT);
+  dListT=setInterval(()=>{if(!document.body.classList.contains("duelOn")){clearInterval(dListT);return}if(!document.hidden&&!lobby)again()},6000)}
+function dDraw(){const [w,l]=dBil(),ok=S.code&&activeFriends().length,ord={inv:0,run:1,lobby:2,play:3,wait:4};
+  const open=dOpen().map(D=>({D,p:dPhase(D)})).sort((a,b)=>ord[a.p]-ord[b.p]||b.D.t-a.D.t);
+  const row=({D,p})=>{const nm=esc(dName(D)),me=D.me||{},op=D.op||{},md=DM[D.m].n,lv=DIFF[D.lv],mine=D.a===D.i,b=(t,cta)=>`<button class="${cta?"cta":""}" data-act="${p}" data-id="${D.id}">${t}</button>`;
+    const no=`<button class="dno" data-act="no" data-id="${D.id}" aria-label="Ablehnen" title="Ablehnen">✕</button>`;
+    if(p==="inv")return`<div class="dopen hot"><span><b>${nm} fordert dich heraus</b><small>${md} · ${lv}</small></span><span class="dbt">${no}${b("Annehmen",1)}</span></div>`;
+    if(p==="run")return`<div class="dopen hot"><span><b>${md} gegen ${nm}</b><small>${lv} · läuft gerade</small></span>${b(D.ls?"Weiterspielen":"Jetzt spielen",1)}</div>`;
+    if(p==="lobby")return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · ${mine?(op.acc?nm+" hat angenommen":"noch nicht angenommen"):"wartet auf den Start"}</small></span>${b("Warteraum")}</div>`;
+    if(p==="play"){const st=D.p&&/[1-9]/.test(D.p.v||"");return`<div class="dopen${mine?"":" hot"}"><span><b>${md} ${mine?"gegen":"von"} ${nm}</b><small>${lv}${op.done?" · "+nm+" ist fertig":""}${st?" · angefangen":""}</small></span><span class="dbt">${mine||st?"":no}${b(st?"Weiterspielen":"Spielen",1)}</span></div>`}
+    return`<div class="dopen"><span><b>${md} gegen ${nm}</b><small>${lv} · Du: ${D.m==="blitz"?(me.ok||0)+" Felder":fmt(me.t||0)} · ${nm} ${D.m==="time"?"hat noch nicht gespielt":"spielt noch"}</small></span><span class="tag">wartet</span></div>`};
+  const ended=Object.values(S.duels).filter(D=>D.i&&/^[wld]$/.test(D.res||"")).sort((a,b)=>(b.fa||b.t)-(a.fa||a.t)).slice(0,6);
+  const hist=D=>{const me=D.me||{},op=D.op||{},nm=esc(dName(D)),r=D.res;
+    const sc=D.m==="blitz"?(me.ok||0)+" : "+(op.ok||0)+" Felder":(me.done?fmt(me.t):me.lost?"nicht fertig":me.gu?"aufgegeben":"–")+" zu "+(op.done?fmt(op.t):op.lost?"nicht fertig":op.gu?"aufgegeben":"–");
+    return`<div class="dhist"><i class="r${r}">${{w:"S",l:"N",d:"U"}[r]}</i><span><b>${{w:"Sieg gegen",l:"Niederlage gegen",d:"Unentschieden gegen"}[r]} ${nm}</b><small>${DM[D.m].n} · ${DIFF[D.lv]} · ${sc}</small></span></div>`};
+  const html=`<div class="dvh"><button data-act="back">‹ Buch</button><h2>Duell</h2>${w+l?`<p>Bilanz <b>${w} : ${l}</b></p>`:""}</div>`
+   +(ok?"":`<div class="dopen"><span><b>Für ein Duell brauchst du einen Freund</b><small>Lade jemanden ein oder gib einen Freundescode ein. Danach könnt ihr euch hier herausfordern.</small></span><button class="cta" data-act="friends">Freunde</button></div>`)
+   +(open.length?`<p class="sect">Offen</p>`+open.map(row).join(""):"")
+   +`<p class="sect">Neues Duell</p>`+Object.keys(DM).map(m=>`<button class="mode" data-act="new" data-id="${m}"><span class="mi">${dIcon(m)}</span><span><b>${DM[m].n}<em>${DM[m].w}</em></b><small>${DM[m].d}</small></span><i>›</i></button>`).join("")
+   +(ended.length?`<p class="sect">Letzte Duelle</p><div class="dhl">`+ended.map(hist).join("")+`</div>`:"");
+  if(html!==dDrawn){dDrawn=html;$("duelV").innerHTML=html}}
+$("duelV").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=S.duels[b.dataset.id];
+  if(a==="back")go(0);else if(a==="friends")friendsDlg();
+  else if(a==="new"){if(!S.code||!activeFriends().length){toast("Für ein Duell brauchst du zuerst einen Freund.",3500);friendsDlg();return}newDuelDlg(b.dataset.id)}
+  else if(!D)return;
+  else if(a==="inv"){D.me.acc=1;save();dPut(D).catch(()=>{});lobbyDlg(D)}
+  else if(a==="lobby")lobbyDlg(D);
+  else if(a==="run"||a==="play")go("D:"+D.id);
+  else if(a==="no"){D.me.no=1;D.res="n";save();dAfter();toast("Abgelehnt.");dPut(D).catch(()=>{})}};
+$("duelBtn").onclick=()=>go("D");
+function newDuelDlg(m,pre){const fr=activeFriends(),last=pre||S.dl||{};let lv=last.lv===undefined?1:last.lv,f=fr.includes(last.f)?last.f:fr[0];const nm=x=>(FR[x]||{}).name||"Freund";
+  dlg(`<div class="ohead"><h3>${DM[m].n}</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+   <p>${DM[m].d} Ohne „Hinweis“ und „Prüfen“.</p>
+   <p class="sect">Stufe</p><div class="tabs" id="ndLv">${DIFF.map((x,k)=>`<button data-k="${k}">${x}</button>`).join("")}</div>
+   <p class="sect">Gegner</p><div class="gg" id="ndFr">${fr.map(x=>{const [w,l]=dBil(x);return`<button data-f="${x}"><u></u><span>${esc(nm(x))}</span><small>${w+l?"Bilanz "+w+" : "+l:"noch kein Duell"}</small></button>`}).join("")}</div>
+   <div class="row"><button class="cta" id="ndGo" style="flex:1"></button></div><p id="ndNote" class="dnote"></p><p id="syncMsg"></p>`);
+  const paint=()=>{document.querySelectorAll("#ndLv button").forEach(b=>b.classList.toggle("on",+b.dataset.k===lv));document.querySelectorAll("#ndFr button").forEach(b=>b.classList.toggle("on",b.dataset.f===f));
+    $("ndGo").textContent=nm(f)+" herausfordern";$("ndNote").textContent=DM[m].live?`Ihr startet gleichzeitig, sobald ihr beide hier seid. Ist ${nm(f)} gerade nicht da, bleibt die Einladung offen.`:`Du kannst sofort spielen. ${nm(f)} spielt, wann es passt.`};
+  paint();$("clx").onclick=closeDlg;
+  $("ndLv").onclick=e=>{const b=e.target.closest("button");if(b){lv=+b.dataset.k;paint()}};$("ndFr").onclick=e=>{const b=e.target.closest("button");if(b){f=b.dataset.f;paint()}};
+  $("ndGo").onclick=async()=>{const g=$("ndGo");if(g.disabled)return;g.disabled=true;$("syncMsg").textContent="Erstelle Duell …";
+    try{const D=await dCreate(m,lv,f);dAfter();if(DM[m].live)lobbyDlg(D);else{closeDlg();go("D:"+D.id)}}
+    catch(e){if($("syncMsg"))$("syncMsg").textContent="Keine Verbindung. Bitte später noch einmal versuchen.";g.disabled=false}}}
+
+/* ----- Warteraum für Wettrennen und Blitz: Start, sobald beide da sind ----- */
+function lobbyDlg(D){const nm=dName(D),mine=D.a===D.i;clearInterval(dPoll);const L=lobby={D,seen:null,at:0,cd:-1,k:0};
+  dlg(`<div class="ohead"><h3>${DM[D.m].n}</h3><button class="x" id="clx" aria-label="Schließen">✕</button></div>
+   <div class="lob"><div class="lp on"><b>${esc(S.name||"Du")}</b><small>bereit</small></div><i>VS</i><div class="lp" id="lobO"><b>${esc(nm)}</b><small id="lobOs">noch nicht da</small></div></div>
+   <div id="lobN" hidden></div><p id="lobT" class="dnote"></p><p id="syncMsg"></p>
+   <div class="row" id="lobBtns"><button class="cta" id="lobSh" style="flex:1 1 100%">${esc(nm)} Bescheid sagen</button><button id="lobX" style="flex:1">${mine?"Einladung zurückziehen":"Ablehnen"}</button></div>`);
+  const stop=()=>{clearInterval(dPoll);if(lobby===L)lobby=null},txt=t=>{const e=$("lobT");if(e)e.textContent=t};
+  txt(mine?`Die Einladung ist raus. ${nm} sieht sie beim nächsten Öffnen des Spiels. Es geht los, sobald ihr beide hier seid.`:`Es geht los, sobald ${nm} auch hier ist.`);
+  $("clx").onclick=()=>{stop();closeDlg();dAfter()};
+  $("lobSh").onclick=()=>shareLink(location.origin+location.pathname+"#/duell",`Ich fordere dich bei Sudoku Wahnsinn heraus: ${DM[D.m].n}, ${DIFF[D.lv]}. Komm ins Duell!`,t=>{if($("syncMsg"))$("syncMsg").textContent=t});
+  $("lobX").onclick=()=>{stop();D.me[mine?"x":"no"]=1;D.res=mine?"x":"n";save();closeDlg();dAfter();dPut(D).catch(()=>{})};
+  const count=n=>{L.cd=n;$("lobBtns").style.display="none";$("clx").style.visibility="hidden";$("lobO").classList.add("on");$("lobOs").textContent="bereit";const e=$("lobN");e.hidden=false;txt("Gleich geht's los.");
+    const step=()=>{if(lobby!==L)return;if(L.cd<=0){stop();closeDlg();D.ls=Date.now();D.p={v:"0".repeat(81),t:0,e:0};save();go("D:"+D.id);return}
+      e.textContent=L.cd;fxClass(e,"pop",700);tone(L.cd===1?880:440,.12,.1);L.cd--;setTimeout(step,1000)};step()};
+  let busy=false;const tick=async()=>{if(lobby!==L||!$("dlg").classList.contains("on")||!$("lobT")){stop();return}if(busy||L.cd>=0)return;busy=true;
+    try{if(L.k++%2===0){D.me.rd=(D.me.rd||0)+1;if(!mine)D.me.acc=1;dPut(D).catch(()=>{})}
+      const o=await kv.get(dKey(D,dOpp(D)));if(lobby!==L||L.cd>=0)return;if(o&&typeof o==="object")D.op=o;const op=D.op||{};
+      if(op.x||op.no){stop();D.res=op.x?"x":"n";save();closeDlg();dAfter();toast(nm+(op.x?" hat die Einladung zurückgezogen.":" hat abgelehnt."),4000);return}
+      const rd=op.rd||0;if(L.seen!==null&&rd!==L.seen)L.at=Date.now();L.seen=rd;
+      const here=Date.now()-L.at<9000;$("lobO").classList.toggle("on",here);$("lobOs").textContent=here?"bereit":rd?"gerade nicht da":"noch nicht da";
+      if(here)txt("Ihr seid beide da.");
+      if(op.go||D.me.go){count(5);return}
+      if(mine&&here){D.me.go=1;try{await dPut(D)}catch(e){delete D.me.go;throw e}if(lobby===L)count(6)}}
+    catch(e){}finally{busy=false}};
+  dPoll=setInterval(tick,1500);tick()}
+
+/* ----- Spielen ----- */
+function openDuel(id){const D=S.duels[id];if(!D||!D.i||dRes(D)||(DM[D.m].live&&!D.ls&&!(D.me||{}).go&&!(D.op||{}).go)||(D.me||{}).done){showDuel();return}
+  duel=D;fin=0;FE=0;daily="";cur=0;if(!D.me)D.me={};if(!D.op)D.op={};P=D.p||(D.p={v:"0".repeat(81),t:0,e:0});if(DM[D.m].live&&!D.ls)D.ls=Date.now();save();
+  const Z=duelPuzzle(id,D.lv);applyTheme(themeOf(1+hashStr("welt"+id)%N));
+  $("pNo").textContent=DM[D.m].n;$("pDiff").textContent=DIFF[D.lv];$("pWorld").textContent="gegen "+dName(D);$("prev").disabled=$("next").disabled=true;
+  startBoard(Z.p,Z.s);dTick();D.dirty=1;dLoop()}
+// Läuft jede Sekunde im Timer. Bei Wettrennen und Blitz zählt die echte Zeit seit dem Start, auch wenn das Spiel kurz zu war.
+function dTick(){const D=duel;if(!D||!DM[D.m].live)return false;if(P.done)return true;const el=Math.max(0,Math.floor((Date.now()-D.ls)/1000));
+  if(D.m==="blitz"){P.t=Math.min(el,BLITZ);$("time").textContent=fmt(BLITZ-P.t);if(el>=BLITZ)dEnd("time")}
+  else{P.t=el;$("time").textContent=fmt(el);if(D.op&&D.op.done&&el>D.op.t)dEnd("lost")}
+  if(flow>0&&Date.now()-lastPlace>4000){flow--;lastPlace=Date.now();showFlow()}return true}
+function dRender(){const D=duel,c=dCount(),op=D.op||{},live=!!DM[D.m].live;
+  $("eLabel").textContent="Offen";$("errs").textContent=c.all-c.n;$("timeL").textContent=D.m==="blitz"&&!P.done?"Restzeit":"Zeit";if(D.m==="blitz"&&!P.done)$("time").textContent=fmt(BLITZ-Math.min(P.t,BLITZ));
+  const db=$("doneBox");if(P.done)db.style.display="none";else if(full()&&!solved()){db.style.display="block";db.textContent="Alles ausgefüllt, aber noch nicht richtig."}
+  $("tGive").disabled=!!P.done;$("duelBar").hidden=!live;if(!live)return;
+  const end=D.m==="blitz"&&P.done,a=end?(D.me.ok||0):c.n,b=end?(op.ok||0):Math.min(op.n||0,c.all),pc=x=>Math.round(100*x/Math.max(c.all,1))+"%";
+  $("dbMe").textContent=a;$("dbOp").textContent=b;$("dbAll1").textContent=$("dbAll2").textContent=c.all;$("dbOpN").textContent=dName(D);$("dbMeB").style.width=pc(a);$("dbOpB").style.width=pc(b)}
+function dLoop(){clearInterval(dPoll);const D=duel;let busy=false;
+  dPoll=setInterval(async()=>{if(duel!==D||document.body.dataset.view!=="page"){clearInterval(dPoll);return}if(busy||document.hidden)return;busy=true;
+    try{if(D.dirty){D.dirty=0;if(!P.done){const c=dCount();D.me.n=c.n;D.me.ok=c.ok}try{await dPut(D)}catch(e){D.dirty=1}}
+      if(DM[D.m].live||P.done){const o=await kv.get(dKey(D,dOpp(D)));if(duel===D&&o&&typeof o==="object"){D.op=o;dJudge()}}}
+    catch(e){}busy=false},2500)}
+function dJudge(){const D=duel,op=D.op||{};
+  if(!P.done){if(op.gu)dEnd("oppgu");else if(D.m==="race"&&op.done&&P.t>op.t)dEnd("lost");else dRender();return}
+  const r=dRes(D);if(r&&!D.res){D.res=r;save();if(r==="w")[0,4,7,12].forEach((s,k)=>tone(262*Math.pow(2,s/12),.3,.12,k*.09))}
+  if($("win").classList.contains("on"))dCard();else dRender()}
+// Mein Teil ist vorbei: win gelöst, time Blitz-Zeit um, lost Gegner war schneller, give aufgegeben, oppgu Gegner hat aufgegeben.
+function dEnd(why){const D=duel;if(!D||P.done)return;const c=dCount();P.done=true;D.fa=Date.now();D.me.n=c.n;D.me.ok=c.ok;
+  if(why==="win"){D.me.done=1;D.me.t=P.t}else if(why==="time"){D.me.done=1;D.me.t=BLITZ}else if(why==="lost"){D.me.gu=1;D.me.lost=1}else if(why==="give")D.me.gu=1;
+  stopTimer();wrong.clear();undo=[];const r=dRes(D);if(r)D.res=r;D.dirty=1;save();dPut(D).then(()=>{D.dirty=0}).catch(()=>{});
+  const big=why==="win"&&!S.set.calm&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(big)finale();else if(why==="win")for(let i=0;i<81;i++)setTimeout(()=>fxClass(cells[i],"wave",900),((i/9|0)+i%9)*45);
+  if(why==="win"||r==="w")[0,4,7,12,16,19,24].forEach((s,k)=>tone(262*Math.pow(2,s/12),.3,.12,k*.09));
+  else if(why==="time")[7,7,7].forEach((s,k)=>tone(392,.14,.12,k*.2));else[7,4,0].forEach((s,k)=>tone(196*Math.pow(2,s/12),.3,.12,k*.16,"triangle"));
+  render();setTimeout(()=>{if(duel===D&&document.body.dataset.view==="page")dCard()},big?2000:why==="win"?600:350)}
+function dCard(){const D=duel,me=D.me||{},op=D.op||{},r=dRes(D),nm=esc(dName(D)),[w,l]=dBil(dOpp(D)),bl=D.m==="blitz";
+  $("winT").textContent={w:"GEWONNEN",l:"VERLOREN",d:"UNENTSCHIEDEN"}[r]||"FERTIG";
+  $("winTime").textContent=bl?(me.ok||0)+" : "+(op.ok||0):me.done?fmt(me.t):(me.n||0)+" / "+dCount().all;
+  const o=bl?(op.done||r?"":nm+" spielt noch"):op.done?nm+" "+fmt(op.t):op.gu?(me.gu||op.lost?"":nm+" hat aufgegeben"):me.gu?"":D.m==="time"?nm+" hat noch nicht gespielt":nm+" spielt noch";
+  $("winChips").innerHTML=`<span>${DM[D.m].n} · ${DIFF[D.lv]}</span>`+(bl?`<span>richtige Felder</span>`:me.done?"":`<span>Felder</span>`)+(me.gu&&!me.lost?`<span>aufgegeben</span>`:"")+(o?`<span class="${r==="l"||!r?"hot":""}">${o}</span>`:"")+(r&&w+l?`<span>Bilanz ${w} : ${l}</span>`:"");
+  $("winNext").textContent="Revanche";$("winNext").style.display="";$("winRank").style.display="none";$("winBook").textContent="Zum Duell";
+  $("win").classList.add("on");render();placeWin()}
+$("tGive").onclick=async()=>{const D=duel;if(!D||P.done)return;if(!await ask("Aufgeben?",esc(dName(D))+" gewinnt dann dieses Duell.","Aufgeben",true)||duel!==D)return;dEnd("give")};
+function dRematch(D){const m=D.m,pre={lv:D.lv,f:dOpp(D)};go("D");setTimeout(()=>{if(document.body.classList.contains("duelOn")&&activeFriends().includes(pre.f))newDuelDlg(m,pre)},700)}
+// Im Hintergrund nach Einladungen sehen, solange das Spiel offen ist.
+setInterval(()=>{if(document.hidden||!S.code||duel||lobby||document.body.classList.contains("duelOn")||!activeFriends().length)return;dRefresh().then(dAfter).catch(()=>{})},45000);
+setTimeout(()=>{if(S.code&&activeFriends().length&&!document.body.classList.contains("duelOn"))dRefresh().then(dAfter).catch(()=>{})},2500);
+
 /* ---------- Navigation: Umblättern ---------- */
-function go(n){if(n&&n!=="d"&&!unlocked(n)&&!preview)return;tone(180,.18,.06,0,"triangle");
-  const h=n==="d"?"#/heute":n?(preview?"#/vorschau/":"#/seite/")+n:"#/",sw=()=>{if(location.hash!==h)history.pushState(null,"",h);route()};
+function go(n){if(typeof n==="number"&&n&&!unlocked(n)&&!preview)return;tone(180,.18,.06,0,"triangle");
+  const h=n==="d"?"#/heute":typeof n==="string"?"#/duell"+(n.length>2?"/"+n.slice(2):""):n?(preview?"#/vorschau/":"#/seite/")+n:"#/",sw=()=>{if(location.hash!==h)history.pushState(null,"",h);route()};
   if(S.set.calm||matchMedia("(prefers-reduced-motion:reduce)").matches){fxClass($("view"),"flip",520);setTimeout(sw,255);return}
   let B=null;try{B=leafOut()}catch(e){}sw();
   // Feste Ebenen hängen hier am Dokument, nicht am Fenster: nach dem Wechsel an den sichtbaren Rand rücken.
@@ -1200,7 +1434,7 @@ function leafOut(){const old=document.getElementById("leafBox");if(old)old.remov
   for(const sec of[...c.children]){if(sec.id===v)sec.style.display="flex";else sec.remove()}
   inn.appendChild(c);L.append(cv,inn);B.appendChild(L);document.body.appendChild(B);
   const r=B.getBoundingClientRect();if(Math.abs(r.top)>1)B.style.top=-r.top+"px";return B}
-function route(){$("win").classList.remove("on");const cm=location.hash.match(/^#\/code\/([A-Za-z0-9-]+)(?:\/(.+))?/);
+function route(){$("win").classList.remove("on");document.body.classList.remove("duelOn");lobby=null;const cm=location.hash.match(/^#\/code\/([A-Za-z0-9-]+)(?:\/(.+))?/);
   if(cm){history.replaceState(null,"",location.pathname+"#/");
     let nm="";try{nm=decodeURIComponent(cm[2]||"").slice(0,20)}catch(e){}showBook();
     if(normCode(cm[1])!==S.code)loginCode(cm[1],nm).then(r=>{if(r){toast(r);if(!S.name)askName()}else maybeIntro()});return}
@@ -1208,6 +1442,7 @@ function route(){$("win").classList.remove("on");const cm=location.hash.match(/^
   if(fm){history.replaceState(null,"",location.pathname+"#/");showBook();
     if(!S.name){S.pf=normCode(fm[1]);save();if(!$("dlg").classList.contains("on"))askName();return}
     addFriend(fm[1]).then(r=>{toast(r.msg);if(r.ok&&!$("dlg").classList.contains("on"))friendsDlg("book")});return}
+  const dm=location.hash.match(/^#\/duell(?:\/([A-Z0-9]{10}))?$/);if(dm){preview=false;dm[1]?openDuel(dm[1]):showDuel();return}
   if(location.hash==="#/heute"){preview=false;openDaily();return}
   const m=location.hash.match(/^#\/(seite|vorschau)\/(\d+)/);preview=!!m&&m[1]==="vorschau";
   const n=m?+m[2]:0;if(n>=1&&n<=N&&(preview||unlocked(n)))openPage(n);else showBook()}
@@ -1217,7 +1452,7 @@ addEventListener("keydown",e=>{if(document.body.dataset.view!=="page"||$("dlg").
   else if(e.key==="n"||e.key==="N")toggleNotes();
   else if(e.key==="Backspace"||e.key==="Delete"||e.key==="0")erase();
   else if((e.ctrlKey||e.metaKey)&&e.key==="z"){undoStep();e.preventDefault()}
-  else if(e.key==="Escape")go(0);
+  else if(e.key==="Escape")go(duel?"D":0);
   const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];
   if(mv){const t=sel+mv;if(t>=0&&t<81&&(Math.abs(mv)===9||(t/9|0)===(sel/9|0))){sel=t;render()}e.preventDefault()}});
 const noTilt=()=>S.set.calm||matchMedia("(hover:none)").matches;
