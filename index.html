@@ -236,7 +236,6 @@ aside .meter i{width:calc(100%*var(--heat))}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .day{padding:12px 8px;min-width:0}
 #duelBtn{position:relative}
 #duelBtn.todo::after{content:"";position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 25%,transparent)}
-#duelInv{display:flex;flex-direction:column;gap:10px}#duelInv:empty{display:none}
 #duelV{display:none;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
 body.duelOn #book>*:not(#duelV){display:none}body.duelOn #duelV{display:flex}
 #duelV .sect{margin:10px 0 -4px 4px}
@@ -510,7 +509,6 @@ body.calm .board,body.calm .cell,body.calm .d,body.calm #flash,body.calm.glitchi
       <div><p class="kicker" id="owner">Das Buch der 300</p><h1>Sudoku <b>Wahnsinn</b></h1></div>
       <div class="who"><button id="syncBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="13" height="9.5" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="16.5" y="9" width="5" height="10.5" rx="1.3"/></svg><span class="lgT" id="syncLg">Auf allen Geräten spielen</span><span class="shT" id="syncSh">Geräte</span></button><button id="frBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17.2 14.6c2 .3 3.4 1.7 3.8 4.4"/></svg>Freunde</button><button id="stBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Statistik</button><button id="optBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>Optionen</button></div>
     </header>
-    <div id="duelInv"></div>
     <div class="hero">
       <div class="prog">
         <div class="big"><strong id="pSolved">0</strong><span>von 300 Seiten gelöst</span></div>
@@ -1289,9 +1287,7 @@ async function dRefresh(){if(!S.code)return;const me=duelMe=await pubOf(S.code);
   save()}
 function dSub(){const o=dOpen(),inv=o.filter(D=>dPhase(D)==="inv").length,run=o.filter(D=>dPhase(D)==="run").length,pl=o.filter(D=>dPhase(D)==="play").length;
   $("duelSub").textContent=inv?(inv===1?"1 Einladung":inv+" Einladungen"):run?"Ein Duell läuft":pl?(pl===1?"1 Duell offen":pl+" Duelle offen"):"Fordere Freunde heraus";
-  $("duelBtn").classList.toggle("todo",!!(inv||run||pl));
-  // Einladungen stehen auch oben im Buch, damit man sie nicht übersieht.
-  $("duelInv").innerHTML=o.map(D=>({D,p:dPhase(D)})).filter(x=>x.p==="inv"||(x.p==="run"&&!x.D.ls)||(x.p==="play"&&x.D.a!==x.D.i&&!(x.D.p&&/[1-9]/.test(x.D.p.v||"")))).map(dRow).join("")}
+  $("duelBtn").classList.toggle("todo",!!(inv||run||pl))}
 // Nach jedem Abgleich: Knopf im Buch auffrischen, neue Einladungen melden, Abteil neu zeichnen.
 function dAfter(){dSub();let said=false;for(const D of dOpen())if(!D.seen&&D.b===D.i){D.seen=1;if(!said&&!duel&&!lobby){said=true;toast(dName(D)+" fordert dich heraus: "+DM[D.m].n,5000);tone(660,.12,.1);tone(880,.16,.1,.12)}}
   if(said)save();if(document.body.classList.contains("duelOn"))dDraw()}
@@ -1324,7 +1320,7 @@ function dDraw(){const [w,l]=dBil(),ok=S.code&&activeFriends().length,ord={inv:0
    +`<p class="sect">Neues Duell</p>`+Object.keys(DM).map(m=>`<button class="mode" data-act="new" data-id="${m}"><span class="mi">${dIcon(m)}</span><span><b>${DM[m].n}<em>${DM[m].w}</em></b><small>${DM[m].d}</small></span><i>›</i></button>`).join("")
    +(ended.length?`<p class="sect">Letzte Duelle</p><div class="dhl">`+ended.map(hist).join("")+`</div>`:"");
   if(html!==dDrawn){dDrawn=html;$("duelV").innerHTML=html}}
-$("duelV").onclick=$("duelInv").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=S.duels[b.dataset.id];
+$("duelV").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=S.duels[b.dataset.id];
   if(a==="back")go(0);else if(a==="friends")friendsDlg();
   else if(a==="new"){if(!S.code||!activeFriends().length){toast("Für ein Duell brauchst du zuerst einen Freund.",3500);friendsDlg();return}newDuelDlg(b.dataset.id)}
   else if(!D)return;
